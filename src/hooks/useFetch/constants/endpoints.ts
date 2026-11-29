@@ -8,6 +8,8 @@ const endpoints = {
   GET_USER: "api/users/",
   POST_TOUR_SEEN: "api/users/tours/$[1]/",
   PUT_USER: "api/users/",
+  GET_ADMIN_EMAIL_PREFERENCES: "api/users/admin-email-preferences/",
+  PUT_ADMIN_EMAIL_PREFERENCES: "api/users/admin-email-preferences/",
   GET_REFERRALS: "api/users/referral/",
   POST_REFERRAL: "api/users/referral/",
 
@@ -79,6 +81,8 @@ const endpoints = {
 
   // WANTS
   MYWANTS: "api/mathtrades/$[mathtradeId]/user-want-groups/",
+  GET_MYWANTS_DUPLICATES:
+    "api/mathtrades/$[mathtradeId]/user-want-groups/duplicates/",
   GET_WANT: "api/mathtrades/$[mathtradeId]/user-want-groups/$[1]/",
   POST_MYWANTS: "api/mathtrades/$[mathtradeId]/user-want-groups/",
   PUT_MYWANTS: "api/mathtrades/$[mathtradeId]/user-want-groups/$[1]/",
@@ -147,8 +151,38 @@ const endpoints = {
   GET_MT_RESULTS: "api/mathtrades/$[mathtradeId]/results/",
   GET_MT_RESULTS_HISTORIAL: "api/mathtrades/$[1]/results/",
   GET_MT_CHAINS: "api/mathtrades/$[mathtradeId]/chains/",
+  GET_RESULTS_SUMMARY: "api/mathtrades/$[mathtradeId]/results-summary/",
   GET_PROVISIONAL_RESULTS: "api/mathtrades/$[mathtradeId]/provisional-results/",
+  GET_WANTS_OFFERED: "api/mathtrades/$[mathtradeId]/wants-offered/",
   GET_SELF_EXCLUDED: "api/mathtrades/$[mathtradeId]/self-excluded/",
+  GET_SHIPPING_ROUTES: "api/mathtrades/$[mathtradeId]/shipping-routes/",
+  POST_SHIPPING_LABELS_PUBLISH: "api/mathtrades/$[mathtradeId]/shipping-routes/publish/",
+  DELETE_SHIPPING_LABELS_PUBLISH: "api/mathtrades/$[mathtradeId]/shipping-routes/publish/",
+  GET_MY_SHIPPING_LABELS: "api/mathtrades/$[mathtradeId]/shipping-labels/mine/",
+  GET_PAYMENTS_ADMIN: "api/mathtrades/$[mathtradeId]/payments/",
+  PATCH_PAYMENTS_ADMIN: "api/mathtrades/$[mathtradeId]/payments/",
+  POST_PAYMENTS_RECOMPUTE: "api/mathtrades/$[mathtradeId]/payments/recompute/",
+  POST_PAYMENTS_EMAIL_TEST: "api/mathtrades/$[mathtradeId]/payments/email-test/",
+  POST_PAYMENTS_PUBLISH: "api/mathtrades/$[mathtradeId]/payments/publish/",
+  DELETE_PAYMENTS_PUBLISH: "api/mathtrades/$[mathtradeId]/payments/publish/",
+  GET_PAYMENTS_PREVIEW: "api/mathtrades/$[mathtradeId]/payments/preview/",
+  GET_PAYMENTS_MEMBERS: "api/mathtrades/$[mathtradeId]/payments/members/",
+  GET_MY_PAYMENTS: "api/mathtrades/$[mathtradeId]/my-payments/",
+  GET_MY_REFUND_ACCOUNT: "api/mathtrades/$[mathtradeId]/my-refund-account/",
+  PUT_MY_REFUND_ACCOUNT: "api/mathtrades/$[mathtradeId]/my-refund-account/",
+  POST_MY_REFUND_DONATION: "api/mathtrades/$[mathtradeId]/my-refund-donation/",
+  POST_PAYMENT_DONATION_UNDO: "api/mathtrades/$[1]/payments/donations/$[2]/undo/",
+  GET_PAYMENT_REFUNDS: "api/mathtrades/$[1]/payments/refunds/",
+  POST_PAYMENT_REFUND_MARK: "api/mathtrades/$[1]/payments/refunds/$[2]/mark-refunded/",
+  POST_PAYMENT_REFUND_UNDO: "api/mathtrades/$[1]/payments/refunds/$[2]/undo-refunded/",
+  POST_PAYMENT_RECEIPT: "api/mathtrades/$[mathtradeId]/payment-receipts/",
+  GET_PAYMENT_RECEIPTS: "api/mathtrades/$[1]/payment-receipts/",
+  GET_PAYMENT_RECEIPT_FILE: "api/mathtrades/$[1]/payment-receipts/$[2]/receipt/",
+  POST_PAYMENT_RECEIPT_APPROVE: "api/mathtrades/$[1]/payment-receipts/$[2]/approve/",
+  POST_PAYMENT_RECEIPT_REJECT: "api/mathtrades/$[1]/payment-receipts/$[2]/reject/",
+  POST_PAYMENT_RECEIPT_UNDO: "api/mathtrades/$[1]/payment-receipts/$[2]/undo/",
+  GET_SHIPPING_TABLES: "api/mathtrades/$[mathtradeId]/tables/",
+  POST_SHIPPING_TABLES: "api/mathtrades/$[mathtradeId]/tables/",
   ADMIN_GET_USERS: "api/mathtrades/$[mathtradeId]/admin-users/",
   ADMIN_GET_USER: "api/mathtrades/$[mathtradeId]/admin-users/$[1]/",
   ADMIN_GET_USER_ITEMS: "api/mathtrades/$[mathtradeId]/admin-users/$[1]/items/",
@@ -179,6 +213,14 @@ const endpoints = {
 
   // FAQS
   GET_FAQS: "api/faqs/",
+
+  // DELIVERY REPORTS (problem with a received game)
+  POST_DELIVERY_REPORT: "api/mathtrades/$[mathtradeId]/results/$[1]/delivery-report/",
+  GET_MY_REPORTS: "api/reports/mine/", // ?role=made|received
+  GET_DELIVERY_REPORTS: "api/mathtrades/$[mathtradeId]/delivery-reports/",
+  GET_DELIVERY_REPORT: "api/mathtrades/$[mathtradeId]/delivery-reports/$[1]/",
+  POST_DELIVERY_REPORT_COMMENT: "api/mathtrades/$[mathtradeId]/delivery-reports/$[1]/comments/",
+  POST_DELIVERY_REPORT_CLOSE: "api/mathtrades/$[mathtradeId]/delivery-reports/$[1]/close/",
 
   // REPORT
   POST_REPORT: "api/reports/",
@@ -215,21 +257,6 @@ const endpoints = {
   GET_VOTACION: "api/surveys/",
   POST_VOTACION: "api/surveys/answers/",
   GET_VOTACION_RESULTS: "api/surveys/results/",
-
-  // LOGISTICS
-  LOGISTICS_GET_ITEMS: "api/logistics/items/",
-  LOGISTICS_GET_BOXES: "api/logistics/boxes/",
-  LOGISTICS_OPEN_BOX: "api/logistics/boxes/open/",
-  LOGISTICS_PUT_BOX: "api/logistics/boxes/$[1]/",
-  LOGISTICS_DELETE_BOX: "api/logistics/boxes/$[1]/",
-  LOGISTICS_ADD_BOX_ITEM: "api/logistics/boxes/$[1]/items/",
-  LOGISTICS_REMOVE_BOX_ITEM: "api/logistics/boxes/$[1]/items/$[2]/",
-  LOGISTICS_CLOSE_BOX: "api/logistics/boxes/$[1]/close/",
-  //
-  LOGISTICS_GET_TRACKINGS: "api/logistics/trackings/",
-  LOGISTICS_POST_TRACKING: "api/logistics/trackings/",
-  LOGISTICS_PUT_TRACKING: "api/logistics/trackings/$[1]/",
-  LOGISTICS_DELETE_TRACKING: "api/logistics/trackings/$[1]/",
 
   BGG_GET_USER: "api/bgg/user/$[1]/",
   BGG_GET_GAMES: "api/bgg/games/",

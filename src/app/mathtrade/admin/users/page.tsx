@@ -14,13 +14,13 @@ import I18N, { getI18Ntext } from "@/i18n";
 import { PRIVATE_ROUTES } from "@/config/routes";
 import { whatsappLink } from "@/utils/whatsapp";
 import useAdminUsers, { AdminUserRow, SortKey } from "./useAdminUsers";
-import { readyCopies } from "./useSortedRows";
-import SortableTh from "./sortableTh";
+import { readyCopies } from "./sortValues";
+import SortableTh from "@/components/sortableTable/sortableTh";
 import Copies from "./copies";
 import { AdminUserName, useAdminUser } from "@/components/adminUserModal";
 
 const selectClass =
-  "border border-stroke rounded-md p-2 text-sm bg-white w-full sm:w-auto max-w-full min-w-0";
+  "border border-line rounded-md p-2 text-sm bg-white w-full sm:w-auto max-w-full min-w-0";
 
 // I18N renders text containing "<" as HTML: keep member names as text.
 const escapeHtml = (text: string) =>
@@ -114,7 +114,7 @@ const AdminUsersPage = () => {
 
   const quickButton = (active: boolean) =>
     clsx(
-      "rounded-full text-sm font-semibold px-4 py-1.5 border",
+      "rounded-xl text-sm font-semibold px-4 py-1.5 border",
       active
         ? "bg-primary text-white border-primary"
         : "bg-white text-primary border-primary hover:bg-primary/10"
@@ -167,7 +167,7 @@ const AdminUsersPage = () => {
           <div className="flex flex-wrap items-end gap-3 mb-4">
             <input
               type="search"
-              className="border border-stroke rounded-md p-2 text-sm w-full sm:w-72"
+              className="border border-line rounded-md p-2 text-sm w-full sm:w-72"
               placeholder={getI18Ntext("adminUsers.search")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -319,7 +319,7 @@ const AdminUsersPage = () => {
                       <td className="py-2 pr-4">
                         <span
                           className={clsx(
-                            "inline-block rounded-full text-xs font-semibold px-2 py-0.5 whitespace-nowrap",
+                            "inline-block rounded-md text-xs font-semibold px-2 py-0.5 whitespace-nowrap",
                             STATUS_COLORS[row.contribution_status]
                           )}
                         >

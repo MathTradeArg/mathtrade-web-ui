@@ -74,6 +74,7 @@ const MyDataPage = () => {
       <PageHeader
         title={isMembership ? "title.MyData" : "title.SignToMathTrade"}
         variant="minimal"
+        tone="sun"
       />
       <SectionCommon
         title={isMembership ? "title.MyData" : "title.SignToMathTrade"}
@@ -98,7 +99,7 @@ const MyDataPage = () => {
             </div>
           ) : isMathtrade ? (
             <section className="max-w-lg mx-auto py-8 relative">
-              <h2 className=" text-balance text-center font-bold mb-5 text-3xl text-gray-600">
+              <h2 className="text-card-title text-balance text-center mb-5 text-ink">
                 🎊 {mathtradeName} 🎉
               </h2>
               {(!isMembership && rulesRequired) || rulesPending ? (
@@ -195,7 +196,7 @@ const MyDataPage = () => {
                             href={PUBLIC_ROUTES.TERMS_CONDITIONS.path}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-primary underline hover:text-primary-hover"
+                            className="text-link underline hover:text-primary-hover"
                           >
                             <I18N id="title.TyC" />
                           </a>
@@ -204,7 +205,7 @@ const MyDataPage = () => {
                             href={baseURL + rulebookPDFurl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-primary underline hover:text-primary-hover"
+                            className="text-link underline hover:text-primary-hover"
                           >
                             <I18N id="title.Rulebook" />
                           </a>
@@ -214,7 +215,7 @@ const MyDataPage = () => {
                     )}
 
                     {canEditMembership ? null : (
-                      <p className="text-center text-sm text-gray-700 bg-gray-100 rounded px-3 py-2 mb-2">
+                      <p className="text-center text-sm text-ink bg-surface rounded px-3 py-2 mb-2">
                         <I18N id="MyData.locked.afterWants" />
                       </p>
                     )}

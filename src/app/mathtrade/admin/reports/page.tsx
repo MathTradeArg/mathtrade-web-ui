@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Button from "@/components/button";
 import clsx from "clsx";
 import PageHeader from "@/components/pageHeader";
@@ -11,10 +11,16 @@ import I18N, { getI18Ntext } from "@/i18n";
 import useFetch from "@/hooks/useFetch";
 import { PRIVATE_ROUTES } from "@/config/routes";
 import { whatsappLink } from "@/utils/whatsapp";
+import { formatTradeCode } from "@/utils/tradeCode";
 import { AdminUserName, useAdminUser } from "@/components/adminUserModal";
 import { ReplyBox } from "@/components/item/item-my/item-ui/reportThread";
+import ReportPhotos from "@/components/reportCommon/ReportPhotos";
+import ReportCommentCard from "@/components/reportCommon/ReportCommentCard";
 import { PageContext } from "@/context/page";
 import { useStore } from "@/store";
+import Tabs from "@/components/tabs";
+import DeliveryReportsTab from "./deliveryReports/DeliveryReportsTab";
+import { DELIVERY_REPORT_PARAM } from "@/utils/deliveryReports";
 import { isInternal, type Person, type ReportRow } from "./reportTypes";
 import useReportFilters, { STATUSES, type Shared, type Source } from "./useReportFilters";
 import { REPORT_PARAM, clearReportParam } from "@/components/reportModal/useReportFromUrl";
@@ -32,40 +38,19 @@ const shareErrorKey = (error: any): string => {
 };
 
 const selectClass =
-  "border border-stroke rounded-md p-2 text-sm bg-white w-full sm:w-auto max-w-full min-w-0";
+  "border border-line rounded-md p-2 text-sm bg-surface w-full sm:w-auto max-w-full min-w-0";
 
 // Same quick filter buttons as the admin users page.
 const quickButton = (active: boolean) =>
   clsx(
-    "rounded-full text-sm font-semibold px-4 py-1.5 border",
+    "rounded-xl text-sm font-semibold px-4 py-1.5 border",
     active
       ? "bg-primary text-white border-primary"
-      : "bg-white text-primary border-primary hover:bg-primary/10"
+      : "bg-surface text-primary border-primary hover:bg-primary/10"
   );
 
 const fullName = (person: Person) =>
   person ? `${person.first_name} ${person.last_name}`.trim() : "-";
-
-// Comma-separated photo URLs (report and copy photos), as thumbnails that
-// open the full photo.
-const Photos = ({ images }: { images?: string | null }) => {
-  const urls = (images || "").split(",").map((url) => url.trim()).filter(Boolean);
-  if (!urls.length) return null;
-  return (
-    <div className="flex flex-wrap gap-2 mt-2">
-      {urls.map((url) => (
-        <a key={url} href={url} target="_blank" rel="noreferrer">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={url}
-            alt=""
-            className="w-20 h-20 object-cover rounded border border-gray-200 hover:opacity-80"
-          />
-        </a>
-      ))}
-    </div>
-  );
-};
 
 const Label = ({ id }: { id: string }) => (
   <div className="text-xs font-bold uppercase text-gray-500 mb-1">
@@ -75,7 +60,7 @@ const Label = ({ id }: { id: string }) => (
 
 // Admins only (route "onlyForAdmin"): the edition's item, user and box
 // reports, the same ones volunteers see in the logistics app.
-const AdminReportsPage = () => {
+const ItemReportsView = ({ tabs }: { tabs: ReactNode }) => {
   const { isNewUser } = useAdminUser();
   const { setItemPreviewId, setShowModalPreview } = useContext(PageContext);
   // The edition in course: a deep-linked report outside the list is only
@@ -88,7 +73,7 @@ const AdminReportsPage = () => {
 
   // The whole edition (open and resolved): the filter bar works on it
   // client-side, so the status counts come for free.
-  const params = useMemo(() => ({ event: "1" }), []);
+  const params = useMemo(() => ({ edition: "active" }), []);
 
   // The deep link below must not conclude "not in the list" before the
   // first load.
@@ -249,7 +234,7 @@ const AdminReportsPage = () => {
                 </span>
               ) : (
                 <span
-                  className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900"
+                  className="ml-2 rounded-md bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900"
                   title={getI18Ntext("adminReports.internalHint")}
                 >
                   <I18N id="adminReports.internal" />
@@ -258,12 +243,12 @@ const AdminReportsPage = () => {
             ) : null}
           </div>
         </div>
-        <div className="whitespace-nowrap">
+        <div className="flex flex-wrap gap-2">
           {isInternal(row) && !row.shared_with_owner_at ? (
             <button
               type="button"
               onClick={() => setToShare(row.id)}
-              className="rounded-full border border-primary text-primary text-xs font-semibold px-3 py-1.5 hover:bg-primary hover:text-white mr-2"
+              className="rounded-xl border border-ink text-ink text-xs font-semibold px-3 py-1.5 hover:bg-ink hover:text-white"
             >
               <I18N id="adminReports.shareWithOwner" />
             </button>
@@ -272,7 +257,7 @@ const AdminReportsPage = () => {
             <button
               type="button"
               onClick={() => resolveReport({ urlParams: [row.id] })}
-              className="rounded-full bg-primary text-white text-xs font-semibold px-3 py-1.5 hover:opacity-90 mr-2"
+              className="rounded-full bg-brand text-brand-ink text-xs font-semibold px-3 py-1.5 hover:brightness-95"
             >
               <I18N id="adminReports.resolve" />
             </button>
@@ -292,8 +277,8 @@ const AdminReportsPage = () => {
 
       <section className="mb-3">
         <Label id="adminReports.col.comment" />
-        <p className="text-sm whitespace-pre-line">{row.comment || "-"}</p>
-        <Photos images={row.images} />
+        <p className="text-sm whitespace-pre-line break-words">{row.comment || "-"}</p>
+        <ReportPhotos urls={row.images} />
       </section>
 
       {row.item_detail ? (
@@ -310,16 +295,16 @@ const AdminReportsPage = () => {
                 setShowModalPreview(true);
               }}
             >
-              {row.assigned_trade_code ? `${row.assigned_trade_code} - ` : ""}
+              {row.assigned_trade_code ? `${formatTradeCode(row.assigned_trade_code)} - ` : ""}
               {row.item_detail.title}
             </button>
             {row.edited_after_report ? (
-              <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
+              <span className="ml-2 rounded-md bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
                 <I18N id="adminReports.badge.edited" />
               </span>
             ) : null}
             {row.owner_replied ? (
-              <span className="ml-2 rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-900">
+              <span className="ml-2 rounded-md bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-900">
                 <I18N id="adminReports.badge.ownerReplied" />
               </span>
             ) : null}
@@ -364,7 +349,7 @@ const AdminReportsPage = () => {
                 />
               ) : null}
               <div className="text-sm min-w-0">
-                <div className="font-semibold">{element.name}</div>
+                <div className="font-semibold break-words">{element.name}</div>
                 <div className="text-xs text-gray-600">
                   <I18N id="adminReports.boxStatus" />: {getI18Ntext(`statusType.box.${element.box_status}`)}
                   {" · "}
@@ -372,9 +357,9 @@ const AdminReportsPage = () => {
                   {getI18Ntext(`statusType.components.${element.component_status}`)}
                 </div>
                 {element.comment ? (
-                  <p className="text-gray-700 whitespace-pre-line mt-1">{element.comment}</p>
+                  <p className="text-gray-700 whitespace-pre-line break-words mt-1">{element.comment}</p>
                 ) : null}
-                <Photos images={element.images} />
+                <ReportPhotos urls={element.images} />
               </div>
             </div>
           ))}
@@ -386,7 +371,7 @@ const AdminReportsPage = () => {
           <Label id="adminReports.item" />
           <div className="font-bold">
             {row.item_title}
-            <span className="ml-2 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-900">
+            <span className="ml-2 rounded-md bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-900">
               <I18N id="adminReports.badge.deleted" />
             </span>
           </div>
@@ -447,9 +432,14 @@ const AdminReportsPage = () => {
       <section className="text-sm border-t border-gray-200 pt-2">
         <Label id={row.comments?.length ? "adminReports.thread" : "adminReports.reply"} />
         {(row.comments || []).map((c) => (
-          <p key={c.id} className="mb-1">
-            <strong><AdminUserName userId={c.user_info?.id}>{fullName(c.user_info)}</AdminUserName></strong> ({c.created}): {c.comment}
-          </p>
+          <ReportCommentCard
+            key={c.id}
+            tone="gray"
+            className="mb-1"
+            name={<AdminUserName userId={c.user_info?.id}>{fullName(c.user_info)}</AdminUserName>}
+            date={c.created}
+            text={c.comment}
+          />
         ))}
         <ReplyBox reportId={row.id} onSent={reload} />
       </section>
@@ -466,6 +456,7 @@ const AdminReportsPage = () => {
               <I18N id="adminReports.back" />
             </Button>
           </div>
+          {tabs}
 
           {/* Filter bar: status (with counts) and owner-activity toggles. */}
           <div className="flex flex-wrap items-center gap-2 mb-3">
@@ -507,7 +498,7 @@ const AdminReportsPage = () => {
           <div className="flex flex-wrap items-end gap-3 mb-4">
             <input
               type="search"
-              className="border border-stroke rounded-md p-2 text-sm w-full sm:w-80"
+              className="border border-line rounded-md p-2 text-sm w-full sm:w-80"
               placeholder={getI18Ntext("adminReports.search")}
               aria-label={getI18Ntext("adminReports.search")}
               value={filters.search}
@@ -620,6 +611,27 @@ const AdminReportsPage = () => {
       </SectionCommon>
     </>
   );
+};
+
+// Two tabs: the copy/user/box reports (as always) and the delivery reports
+// ("Entregas"). ?delivery_report=<id> (the admin's link from the email)
+// lands on the second one.
+const AdminReportsPage = () => {
+  const [tab, setTab] = useState<number | null>(null);
+  useEffect(() => {
+    const fromLink = new URLSearchParams(window.location.search).has(DELIVERY_REPORT_PARAM);
+    setTab(fromLink ? 1 : 0);
+  }, []);
+  if (tab === null) return null;
+  const tabs = (
+    <Tabs
+      list={["adminReports.tab.items", "adminReports.tab.deliveries"]}
+      value={tab}
+      onChange={setTab}
+      toLeft
+    />
+  );
+  return tab === 0 ? <ItemReportsView tabs={tabs} /> : <DeliveryReportsTab tabs={tabs} />;
 };
 
 export default AdminReportsPage;

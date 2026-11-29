@@ -10,9 +10,9 @@ type InputProps = {
   placeholder?: string;
   noTranslatePlaceholder?: boolean;
   size?: "md" | "sm";
-  onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
-  onBlur?: (event: FocusEvent<HTMLInputElement>) => void;
-  onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
+  onChange?: (e: ChangeEvent<HTMLInputElement>) => void;
+  onBlur?: (e: FocusEvent<HTMLInputElement>) => void;
+  onFocus?: (e: FocusEvent<HTMLInputElement>) => void;
   disabled?: boolean;
   disabledInput?: boolean;
   autocomplete?: string;
@@ -21,7 +21,7 @@ type InputProps = {
   min?: number | string;
   max?: number | string;
   step?: number | string;
-  data?: Record<string, any> | null;
+  data?: Record<string, any>;
   maxlength?: number;
 };
 
@@ -59,7 +59,7 @@ const Input = ({
         name={name}
         type={typeInput}
         className={clsx(
-          "input block w-full border border-stroke rounded-md shadow-sm peer focus:outline-none",
+          "input block w-full border border-line rounded-md shadow-sm peer focus:outline-none",
           {
             "focus:border-primary focus:shadow-[0_0_6px_theme(colors.primary)]":
               !disabledInput,
@@ -76,6 +76,7 @@ const Input = ({
               : getI18Ntext(placeholder)
             : undefined
         }
+        //defaultValue={defaultValueInput}
         value={valueInput}
         onChange={(e) => {
           if (!disabledInput) {
@@ -96,7 +97,7 @@ const Input = ({
       {icon ? (
         <div
           className={clsx(
-            "input-icon border border-stroke order-1 border-r-0 rounded-tl-md rounded-bl-md w-[45px] flex flex-col justify-center items-center bg-primary/10 text-primary",
+            "input-icon border border-line order-1 border-r-0 rounded-tl-md rounded-bl-md w-[45px] flex flex-col justify-center items-center bg-primary/10 text-primary",
             {
               "peer-focus:border-primary peer-focus:shadow-[0_0_6px_theme(colors.primary)]":
                 !disabledInput,

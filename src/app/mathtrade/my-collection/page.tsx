@@ -57,6 +57,7 @@ const MyCollectionPage = () => {
     <>
       <PageHeader
         variant="compact"
+        tone="sun"
         title="title.MyCollection"
         helpId="page.myCollection"
         alert={
@@ -68,7 +69,6 @@ const MyCollectionPage = () => {
         <GotoTopContextProvider>
           <StickyHeader>
             <ListToolbar
-              className="rounded-t-main"
               search={
                 <ListSearch
                   tourAnchor="mycollection.search"
@@ -93,6 +93,7 @@ const MyCollectionPage = () => {
                     filterType="collection"
                     name="ready"
                     allowEmpty
+                    segmented
                     emptyLabel={getI18Ntext("myOffer.filter.ready.all")}
                     options={[
                       {
@@ -126,7 +127,7 @@ const MyCollectionPage = () => {
             <div className="collection-grid">
               {showDemo ? (
                 <TourDemo>
-                  <ElementWrapperOuter tourAnchor="mycollection.item">
+                  <ElementWrapperOuter card tourAnchor="mycollection.item">
                     <ElementCollection element={{ element: demoElement }} showAddToMT />
                   </ElementWrapperOuter>
                 </TourDemo>
@@ -135,6 +136,7 @@ const MyCollectionPage = () => {
                 return (
                   <ElementWrapperOuter
                     key={element.id}
+                    card
                     tourAnchor={index === 0 ? "mycollection.item" : undefined}
                   >
                     <ElementCollection element={{ element }} showAddToMT />

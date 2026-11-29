@@ -40,6 +40,12 @@ export const PRIMARY_NAV: NavEntry[] = [
     mobilePrimary: true,
   },
   {
+    key: "PARTICIPANTS",
+    path: PRIVATE_ROUTES.PARTICIPANTS.path,
+    titleI18nKey: "menu.participants",
+    icon: "users",
+  },
+  {
     key: "WANTS",
     path: PRIVATE_ROUTES.WANTS.path,
     titleI18nKey: `menu.${PRIVATE_ROUTES.WANTS.title}`,
@@ -58,6 +64,12 @@ export const PRIMARY_NAV: NavEntry[] = [
     titleI18nKey: `menu.${PRIVATE_ROUTES.RESULTS.title}`,
     icon: "status-box",
     mobilePrimary: true,
+  },
+  {
+    key: "MY_REPORTS",
+    path: PRIVATE_ROUTES.MY_REPORTS.path,
+    titleI18nKey: `menu.${PRIVATE_ROUTES.MY_REPORTS.title}`,
+    icon: "report",
   },
   {
     key: "RESULTS_HISTORIAL",

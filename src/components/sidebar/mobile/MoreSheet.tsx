@@ -12,6 +12,7 @@ import AccountMenuButton from "@/components/header/account";
 import type { NavEntry } from "@/config/nav";
 import type { LockedInfo } from "../useSidebarNav";
 import NavItem from "../NavItem";
+import HiddenInEventMode from "@/components/eventModeGate/HiddenInEventMode";
 
 type MoreSheetProps = {
   open: boolean;
@@ -67,7 +68,7 @@ const MoreSheet = ({
         <div className="w-9 h-1 rounded-full bg-gray-300 mx-auto mt-3 mb-1" />
         <div
           id="mobile-more-sheet-title"
-          className="text-xs font-bold text-gray-400 uppercase tracking-wide px-4 pt-2 pb-1"
+          className="text-xs font-medium text-ink-muted uppercase tracking-wide px-4 pt-2 pb-1"
         >
           <I18N id="menu.More" />
         </div>
@@ -107,15 +108,18 @@ const MoreSheet = ({
             <TimelineButton variant="row" tone="light" />
           </SheetRow>
         ) : null}
-        <SheetRow>
-          <NotificationsButton variant="row" tone="light" />
-        </SheetRow>
-        <SheetRow>
-          <HelpButton variant="row" tone="light" onAction={onClose} />
-        </SheetRow>
-        <SheetRow>
-          <BugReportButton variant="row" tone="light" onAction={onClose} />
-        </SheetRow>
+        {/* Event mode: notifications/ is closed; no tutorials or bug reports. */}
+        <HiddenInEventMode>
+          <SheetRow>
+            <NotificationsButton variant="row" tone="light" />
+          </SheetRow>
+          <SheetRow>
+            <HelpButton variant="row" tone="light" onAction={onClose} />
+          </SheetRow>
+          <SheetRow>
+            <BugReportButton variant="row" tone="light" onAction={onClose} />
+          </SheetRow>
+        </HiddenInEventMode>
         <SheetRow>
           <AccountMenuButton variant="row" tone="light" />
         </SheetRow>

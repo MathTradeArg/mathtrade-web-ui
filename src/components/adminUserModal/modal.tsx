@@ -15,7 +15,7 @@ import {
   type AdminUserRow,
 } from "@/app/mathtrade/admin/users/useAdminUsers";
 import { useStore } from "@/store";
-import { readyCopies } from "@/app/mathtrade/admin/users/useSortedRows";
+import { readyCopies } from "@/app/mathtrade/admin/users/sortValues";
 import Copies from "@/app/mathtrade/admin/users/copies";
 import AdminUserItems from "./items";
 import NewUserBadge from "./newUserBadge";
@@ -140,7 +140,7 @@ const Detail = ({
       <Row label="adminUsers.col.status">
         <span
           className={clsx(
-            "inline-block rounded-full text-xs font-semibold px-2 py-0.5 whitespace-nowrap",
+            "inline-block rounded-md text-xs font-semibold px-2 py-0.5 whitespace-nowrap",
             STATUS_COLORS[user.contribution_status]
           )}
         >
@@ -189,7 +189,7 @@ const Detail = ({
       </Row>
       {showItems ? (
         <div className="mt-4">
-          <h4 className="font-bold mb-1">
+          <h4 className="text-card-title mb-1 text-ink">
             <I18N id="adminUserModal.items.title" />
           </h4>
           <AdminUserItems userId={user.user_id} />

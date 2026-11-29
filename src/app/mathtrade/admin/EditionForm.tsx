@@ -4,6 +4,7 @@ import { Form, InputContainer, Label, Input, Select, Switch } from "@/components
 import Button from "@/components/button";
 import { DATE_FIELDS, VENUE_FIELDS, toLocalInput } from "./useAdminPanel";
 import FieldErrors from "./FieldErrors";
+import ProvisionalDatesField from "./ProvisionalDatesField";
 import { FIELD_LABELS } from "./fieldLabels";
 
 const VENUE_PLACEHOLDERS: Record<string, string> = {
@@ -70,7 +71,7 @@ const EditionForm = ({
         </InputContainer>
       </>
     ) : (
-      <p className="text-sm text-gray-700 bg-gray-100 rounded px-3 py-2 mb-4">
+      <p className="text-sm text-ink bg-surface rounded px-3 py-2 mb-4">
         <I18N id="adminPanel.create.startsHidden" />
       </p>
     )}
@@ -96,7 +97,22 @@ const EditionForm = ({
       />
     </InputContainer>
 
-    <fieldset className="border border-stroke rounded-lg p-3 mb-4">
+    <InputContainer>
+      <Label
+        text="adminPanel.field.directShippingThreshold"
+        name="direct_shipping_threshold"
+      />
+      {/* Text, not number, like the amount above. */}
+      <Input
+        name="direct_shipping_threshold"
+        data={{ direct_shipping_threshold: initial.direct_shipping_threshold ?? 5 }}
+      />
+      <p className="text-xs text-gray-600 mt-1">
+        <I18N id="adminPanel.field.directShippingThresholdHelp" />
+      </p>
+    </InputContainer>
+
+    <fieldset className="border border-line rounded-lg p-3 mb-4">
       <legend className="px-1 text-sm font-semibold">
         <I18N id="adminPanel.venue.title" />
       </legend>
@@ -127,6 +143,8 @@ const EditionForm = ({
         </InputContainer>
       ))}
     </div>
+
+    <ProvisionalDatesField initial={initial} />
 
     <FieldErrors error={error} />
 

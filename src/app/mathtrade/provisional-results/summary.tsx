@@ -58,6 +58,11 @@ const OfferedGroup = ({
               {trades.map((got) => (
                 <CopyRow key={got.id} item={got} />
               ))}
+              {/* Possible trades are not guaranteed: the final run may not
+                  trade this copy at all. Say so as one more option. */}
+              <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-2.5 text-sm font-semibold uppercase text-gray-500">
+                <I18N id="provisional.card.nothing" />
+              </div>
             </div>
           </>
         ) : (
@@ -190,7 +195,7 @@ const ProvisionalSummary = ({ rows = [] }: { rows?: ProvisionalSummaryRow[] }) =
   return (
     <section className="mb-8">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-bold">
+        <h2 className="text-section-label text-ink">
           <I18N id="provisional.summary.title" />
         </h2>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
@@ -238,7 +243,7 @@ const ProvisionalSummary = ({ rows = [] }: { rows?: ProvisionalSummaryRow[] }) =
                 <I18N id="provisional.card.got" />
               </span>
             </div>
-            <ul className="divide-y divide-gray-200">
+            <ul className="divide-y-2 divide-gray-300">
               {visibleRows.map((row, rowIndex) => (
                 <li key={row.item.id}>
                   <OfferedGroup

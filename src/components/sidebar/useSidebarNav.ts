@@ -5,6 +5,8 @@ import { useStore, useOptions } from "@/store";
 import { HOME_ENTRY, PRIMARY_NAV, type NavEntry } from "@/config/nav";
 import { PRIVATE_ROUTES } from "@/config/routes";
 import { formatDateString } from "@/utils/dateUtils";
+import { hasProvisional, nextProvisional } from "@/utils/provisionalDates";
+import { isEventLock, withEventLocks } from "@/config/eventMode";
 
 export const COLLAPSE_KEY = "sidebar_mainNav_collapsed";
 const DEFAULT_KEYS = ["MY_COLLECTION", "FAVORITES", "STATS"];
@@ -12,10 +14,12 @@ const DEFAULT_KEYS = ["MY_COLLECTION", "FAVORITES", "STATS"];
 // These require an accepted Membership in the active mathtrade to be usable at all.
 const MEMBERSHIP_GATED_KEYS = [
   "OFFER",
+  "PARTICIPANTS",
   "MY_OFFER",
   "WANTS",
   "PROVISIONAL_RESULTS",
   "RESULTS",
+  "MY_REPORTS",
 ];
 
 export type LockedInfo = {
@@ -32,10 +36,12 @@ export type NavGroup = {
 
 const EVENT_ORDER = [
   "OFFER",
+  "PARTICIPANTS",
   "MY_OFFER",
   "WANTS",
   "PROVISIONAL_RESULTS",
   "RESULTS",
+  "MY_REPORTS",
   "SIGN_TO_MATHTRADE",
 ];
 const SPACE_ORDER = ["MY_COLLECTION", "FAVORITES", "STATS", "RESULTS_HISTORIAL", "MY_DATA"];
@@ -43,7 +49,7 @@ const SPACE_ORDER = ["MY_COLLECTION", "FAVORITES", "STATS", "RESULTS_HISTORIAL",
 const sortBy = (order: string[]) => (a: NavEntry, b: NavEntry) =>
   order.indexOf(a.key) - order.indexOf(b.key);
 
-const daysLeftUntil = (isoDate) =>
+const daysLeftUntil = (isoDate: string | number) =>
   Math.max(
     0,
     Math.ceil((new Date(isoDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
@@ -60,7 +66,7 @@ const captionIdFor = (
 };
 
 const useSidebarNav = () => {
-  const { canI } = useContext(PageContext);
+  const { canI, eventMode } = useContext(PageContext);
   const { membership, mathtrade, mathtrade_history, user } = useStore(
     (state) => state.data
   );
@@ -82,7 +88,7 @@ const useSidebarNav = () => {
         // An edition without provisional results has no page for them.
         .filter(
           (entry) =>
-            entry.key !== "PROVISIONAL_RESULTS" || mathtrade.provisional_results_date
+            entry.key !== "PROVISIONAL_RESULTS" || hasProvisional(mathtrade)
         )
         .map((entry) => {
           if (entry.key === "MY_DATA" && !membership) {
@@ -100,7 +106,7 @@ const useSidebarNav = () => {
     return withHome(base);
   }, [mathtrade, membership, mathtrade_history]);
 
-  const lockedInfo: Record<string, LockedInfo> = useMemo(() => {
+  const baseLockedInfo: Record<string, LockedInfo> = useMemo(() => {
     const locked: Record<string, LockedInfo> = {};
 
     if (mathtrade && !membership) {
@@ -156,11 +162,11 @@ const useSidebarNav = () => {
         captionId: captionIdFor("wants", daysLeft),
       };
     }
-    if (
-      !canI.provisionalResults &&
-      mathtrade?.provisional_results_date
-    ) {
-      const daysLeft = daysLeftUntil(mathtrade.provisional_results_date);
+    // Only while locked, i.e. before the first date, so "next" = "first".
+    // Later runs are shown by the timeline and the provisional page.
+    const nextProv = nextProvisional(mathtrade, Date.now());
+    if (!canI.provisionalResults && nextProv !== null) {
+      const daysLeft = daysLeftUntil(nextProv);
       locked.PROVISIONAL_RESULTS = {
         daysLeft,
         captionId: captionIdFor("provisional", daysLeft),
@@ -189,6 +195,20 @@ const useSidebarNav = () => {
     canI.provisionalResults,
     canI.results,
   ]);
+
+  // Event mode (backend flag via current/): everything but Home, Results,
+  // Results history and My reports gets the lock. Admins see it too but
+  // navigate as usual (NavRows only blocks non-admins).
+  const lockedInfo: Record<string, LockedInfo> = useMemo(
+    () =>
+      eventMode === true
+        ? withEventLocks(
+            items.map((entry) => entry.key),
+            baseLockedInfo
+          )
+        : baseLockedInfo,
+    [eventMode, items, baseLockedInfo]
+  );
 
   const groups: NavGroup[] = useMemo(() => {
     const eventItems = items
@@ -241,7 +261,10 @@ const useSidebarNav = () => {
 export const useRedirectIfNavLocked = (key: string) => {
   const { lockedInfo, isAdmin } = useSidebarNav();
   const router = useRouter();
-  const locked = Boolean(lockedInfo[key]) && !isAdmin;
+  // The event-mode lock is not a redirect: the layout's route guard shows the
+  // locked screen for it (sending the user to Home would hide why).
+  const lock = lockedInfo[key];
+  const locked = Boolean(lock) && !isEventLock(lock) && !isAdmin;
 
   useEffect(() => {
     if (locked) {

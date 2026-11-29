@@ -34,13 +34,13 @@ const VideoCta = () => (
       </span>
     </div>
     <div className="p-4">
-      <h3 className="font-bold text-lg leading-tight">
+      <h3 className="text-card-title leading-tight text-ink">
         <I18N id="videoCta.title" />
       </h3>
       <p className="text-sm text-white/80 mt-1">
         <I18N id="videoCta.text" />
       </p>
-      <span className="inline-block mt-3 rounded-full bg-primary px-4 py-1.5 text-sm font-semibold group-hover:opacity-90">
+      <span className="inline-block mt-3 rounded-full bg-brand text-brand-ink px-4 py-1.5 text-sm font-semibold group-hover:brightness-95">
         <I18N id="videoCta.button" /> ↗
       </span>
     </div>

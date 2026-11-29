@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import useFetch from "@/hooks/useFetch";
+import { useStore } from "@/store";
+import type { MathtradeVersions } from "@/types/mathtrade";
 
 export type ProvisionalItem = {
   id: number;
@@ -26,12 +28,12 @@ export type ProvisionalMember = {
 };
 
 export type ProvisionalResultsPayload = {
-  self_excluded?: boolean;
-  can_self_exclude?: boolean;
   member?: ProvisionalMember | null;
   // Total published runs, the same for everybody.
   runs_count: number;
   summary: ProvisionalSummaryRow[];
+  // Latest publish of a run; null if nothing is published.
+  updated_at?: string | null;
 };
 
 const emptyPayload: ProvisionalResultsPayload = {
@@ -52,10 +54,19 @@ const useProvisionalResults = () => {
   useEffect(() => {
     setMember(new URLSearchParams(window.location.search).get("member"));
   }, []);
+  // ?v= changes with every publish, so the CDN's per-user copy is never
+  // older than the last round.
+  const version = useStore(
+    (state) =>
+      (state.data?.mathtrade as MathtradeVersions | undefined)
+        ?.provisional_published_at ?? null
+  );
   useEffect(() => {
     if (member === undefined) return;
-    getData(member ? { params: { member } } : {});
-  }, [member, getData]);
+    getData({
+      params: { ...(member ? { member } : {}), ...(version ? { v: version } : {}) },
+    });
+  }, [member, version, getData]);
 
   const payload = useMemo(() => {
     if (!data || typeof data.runs_count !== "number") {
@@ -71,6 +82,8 @@ const useProvisionalResults = () => {
     runsCount: payload.runs_count,
     summary: payload.summary,
     viewingMember: payload.member || null,
+    // An old backend doesn't send it: undefined -> null, so no line shows.
+    updatedAt: payload.updated_at ?? null,
   };
 };
 

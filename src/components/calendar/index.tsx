@@ -19,7 +19,7 @@ const VenueCard = ({ venue }: { venue: Venue }) => {
         <Icon type="map" />
       </div>
       <div className="text-xs pr-1">
-        <h5 className="font-bold">{name}</h5>
+        <h5 className="text-card-title text-ink">{name}</h5>
         {address ? <p>{address}</p> : null}
       </div>
     </>
@@ -50,7 +50,7 @@ const Calendar = ({ compact = false }: { compact?: boolean }) => {
 
   return (
     <ol>
-      {milestones.map(({ key, title, color, venue, date, state }, i) => (
+      {milestones.map(({ key, title, titleValues, color, venue, date, state }, i) => (
         <li
           key={key}
           className={clsx("relative pl-7", compact ? "pb-3" : "pb-5", {
@@ -62,7 +62,7 @@ const Calendar = ({ compact = false }: { compact?: boolean }) => {
           {i < milestones.length - 1 ? (
             <span
               aria-hidden="true"
-              className="absolute left-[7px] top-5 -bottom-1 w-0.5 bg-gray-200"
+              className="absolute left-[7px] top-5 -bottom-1 w-0.5 bg-ink"
             />
           ) : null}
           <span
@@ -84,10 +84,10 @@ const Calendar = ({ compact = false }: { compact?: boolean }) => {
           </div>
           <div
             className={clsx(compact ? "text-xs" : "text-sm", {
-              "font-semibold text-gray-900": state === "next",
+              "font-semibold text-ink": state === "next",
             })}
           >
-            <I18N id={title} />
+            <I18N id={title} values={titleValues} />
           </div>
           {venue ? <VenueCard venue={venue} /> : null}
         </li>

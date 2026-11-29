@@ -9,6 +9,8 @@ import HelpContext from "@/components/help-context";
 import Icon from "@/components/icon";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import useFetch from "@/hooks/useFetch";
+import { useStore } from "@/store";
+import type { MathtradeVersions } from "@/types/mathtrade";
 import GraphCanvas from "./graphCanvas";
 import ChainWalk from "./chainWalk";
 import {
@@ -35,7 +37,7 @@ const CompactSelect = ({
   children: ReactNode;
 }) => (
   <select
-    className="h-[34px] min-w-0 max-w-full rounded-full border border-gray-200 bg-gray-100 px-3 text-body font-semibold text-gray-800 outline-none focus:border-primary focus:bg-white"
+    className="h-[34px] min-w-0 max-w-full rounded-full border border-line bg-surface px-3 text-body font-semibold text-gray-800 outline-none focus:border-primary focus:bg-white"
     value={value}
     onChange={(e) => onChange(e.target.value)}
     aria-label={getI18Ntext(labelId)}
@@ -65,6 +67,17 @@ const GraphViewer = ({ mathtradeId }: GraphViewerProps) => {
 
   const editionId = mathtradeId && mathtradeId > 0 ? mathtradeId : null;
 
+  // ?v= lets the CDN keep the chains until results change. Only the stored
+  // (current) edition's version is known; a past edition goes without it.
+  const storedMathtrade = useStore(
+    (state) => state.data?.mathtrade as ({ id?: number } & MathtradeVersions) | undefined
+  );
+  const version =
+    editionId === null || editionId === storedMathtrade?.id
+      ? storedMathtrade?.results_published_at ?? null
+      : null;
+  const chainParams = useMemo(() => (version ? { v: version } : null), [version]);
+
   useEffect(() => {
     setHasLoaded(false);
   }, [editionId]);
@@ -74,6 +87,7 @@ const GraphViewer = ({ mathtradeId }: GraphViewerProps) => {
     mathtradeId: editionId,
     autoLoad: !mathtradeId || mathtradeId > 0,
     reloadValue: editionId,
+    params: chainParams,
     afterLoad: applyGraph,
     afterError: clearGraph,
   });
@@ -179,12 +193,12 @@ const GraphViewer = ({ mathtradeId }: GraphViewerProps) => {
         </span>
       </div>
 
-      <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2.5 border-b border-gray-200 bg-white px-3 py-2 md:px-4">
+      <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2.5 border-b border-line px-3 py-2 md:px-4">
         {subgraphs.length > 0 ? (
           <div className="flex min-w-0 items-center gap-1">
             <button
               type="button"
-              className="shrink-0 h-[34px] w-[34px] rounded-full border border-gray-200 bg-gray-100 text-gray-700 hover:bg-white hover:border-primary hover:text-primary disabled:opacity-40"
+              className="shrink-0 h-[34px] w-[34px] rounded-full border border-line bg-surface text-gray-700 hover:bg-white hover:border-primary hover:text-primary disabled:opacity-40"
               aria-label={getI18Ntext("chains.prev")}
               disabled={activeIndex <= 0}
               onClick={() => handleChainChange(activeIndex - 1)}
@@ -207,7 +221,7 @@ const GraphViewer = ({ mathtradeId }: GraphViewerProps) => {
             </CompactSelect>
             <button
               type="button"
-              className="shrink-0 h-[34px] w-[34px] rounded-full border border-gray-200 bg-gray-100 text-gray-700 hover:bg-white hover:border-primary hover:text-primary disabled:opacity-40"
+              className="shrink-0 h-[34px] w-[34px] rounded-full border border-line bg-surface text-gray-700 hover:bg-white hover:border-primary hover:text-primary disabled:opacity-40"
               aria-label={getI18Ntext("chains.next")}
               disabled={activeIndex >= subgraphs.length - 1}
               onClick={() => handleChainChange(activeIndex + 1)}
@@ -252,7 +266,7 @@ const GraphViewer = ({ mathtradeId }: GraphViewerProps) => {
               } border border-gray-200 rounded-lg bg-white flex flex-col overflow-hidden ${paneHeight}`}
             >
               <header className="px-3 py-2.5 border-b border-gray-200">
-                <h3 className="text-body-lg text-gray-800">
+                <h3 className="text-card-title text-ink">
                   {searchTerm.trim() ? (
                     <I18N id="chains.search.results" values={[hits.length]} />
                   ) : chainSize === 1 ? (

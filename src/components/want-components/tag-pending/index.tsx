@@ -1,11 +1,13 @@
 "use client";
-import { useCallback, useContext } from "react";
+import { useCallback, useContext, useState } from "react";
 import { PageContext } from "@/context/page";
 import useFetch from "@/hooks/useFetch";
-import ButtonAlert from "@/components/buttonAlert";
+import ConfirmModal from "@/components/confirmModal";
 import { replaceWant } from "@/utils/replaceWant";
+import { duplicateRuleForCopies } from "@/utils/duplicateWants";
 import I18N, { getI18Ntext } from "@/i18n";
 import { isEmptyWantGroup, tagPendingCount } from "../utils";
+import DupCountNote from "./dupCountNote";
 
 /* A tag's games only count once you want them. Games added to a tag after
  * you wanted others (or to a tag with none wanted) sit in `availables` and
@@ -13,7 +15,8 @@ import { isEmptyWantGroup, tagPendingCount } from "../utils";
  * offers the confirmed "want them all" action (the same endpoint as the tag
  * header's "Quiero todos").
  *   chip:  a compact amber button for the grid's tag row.
- *   block: a notice + button under the tag card in the visual view. */
+ *   block: a notice + button under the tag card in the visual view.
+ * The confirm says how many of those copies would duplicate another want. */
 const TagPendingWants = ({
   wantGroup = null,
   variant = "block",
@@ -21,7 +24,10 @@ const TagPendingWants = ({
   wantGroup?: any;
   variant?: "chip" | "block";
 }) => {
-  const { setMyWants, setMustConfirm, canI } = useContext(PageContext);
+  const { myWants, setMyWants, setMustConfirm, canI } =
+    useContext(PageContext);
+  // null = closed; otherwise the duplicate count shown in the confirm.
+  const [confirmDupCount, setConfirmDupCount] = useState<number | null>(null);
   const pending = tagPendingCount(wantGroup);
   const tagId = wantGroup?.tag?.id;
 
@@ -42,8 +48,37 @@ const TagPendingWants = ({
 
   if (!pending || !tagId || !canI?.want) return null;
 
-  const onConfirm = () =>
+  // Counted on click (not memoized over myWants): the copies "want all"
+  // would add, i.e. the pending ones minus combos with an offered game.
+  const onOpen = () => {
+    const candidates = (wantGroup?.availables || []).filter(
+      (c: any) => !c.contains_offered
+    );
+    setConfirmDupCount(
+      duplicateRuleForCopies(myWants || [], wantGroup?.id ?? null, candidates)
+        .size
+    );
+  };
+
+  const onConfirm = () => {
+    setConfirmDupCount(null);
     wantAll({ urlParams: [tagId], params: { all: true } });
+  };
+
+  const confirmModal = (
+    <ConfirmModal
+      isOpen={confirmDupCount !== null}
+      onCancel={() => setConfirmDupCount(null)}
+      onConfirm={onConfirm}
+      title="tagPending.confirmTitle"
+      description="tagPending.confirmHelp"
+      cancelId="btn.Cancel"
+      confirmId="Yes"
+      variant="danger"
+    >
+      <DupCountNote count={confirmDupCount || 0} />
+    </ConfirmModal>
+  );
 
   const errorText = error ? (
     <span className="text-[10px] text-red-600">
@@ -54,17 +89,17 @@ const TagPendingWants = ({
   if (variant === "chip") {
     return (
       <>
-        <ButtonAlert
-          className="text-[10px] font-semibold rounded-full px-1.5 py-[1px] whitespace-nowrap shrink-0 bg-amber-400 text-amber-950 hover:opacity-90 disabled:opacity-50"
-          title="tagPending.confirmTitle"
-          description="tagPending.confirmHelp"
+        <button
+          type="button"
+          className="text-[10px] font-semibold rounded-md px-1.5 py-[1px] whitespace-nowrap shrink-0 bg-amber-400 text-amber-950 hover:opacity-90 disabled:opacity-50"
           disabled={loading}
-          onClick={onConfirm}
+          onClick={onOpen}
         >
           <span title={getI18Ntext("tagPending.chipTitle")}>
             <I18N id="tagPending.chip" values={[pending]} />
           </span>
-        </ButtonAlert>
+        </button>
+        {confirmModal}
         {errorText}
       </>
     );
@@ -80,15 +115,15 @@ const TagPendingWants = ({
           values={noneWanted ? [] : [pending]}
         />
       </p>
-      <ButtonAlert
-        className="rounded-full bg-want text-white font-semibold px-2.5 py-0.5 hover:opacity-90 disabled:opacity-50"
-        title="tagPending.confirmTitle"
-        description="tagPending.confirmHelp"
+      <button
+        type="button"
+        className="rounded-md bg-want text-white font-semibold px-2.5 py-0.5 hover:opacity-90 disabled:opacity-50"
         disabled={loading}
-        onClick={onConfirm}
+        onClick={onOpen}
       >
         <I18N id="tagPending.btn" values={[pending]} />
-      </ButtonAlert>
+      </button>
+      {confirmModal}
       {errorText}
     </div>
   );

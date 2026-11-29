@@ -28,11 +28,9 @@ export const SidebarGrid = ({
 
 export const Sidebar = ({
   children = null,
-  topNotRounded = false,
   titleId = "filter.Title",
 }: {
   children?: ReactNode;
-  topNotRounded?: boolean;
   titleId?: string;
 }) => {
   const { visibleSidebar, closeSidebar } = useContext(SidebarContext);
@@ -47,19 +45,17 @@ export const Sidebar = ({
         className={clsx(
           // overflow-hidden + viewport height: only the filter form body scrolls,
           // so Filtrar/Limpiar stay pinned (desktop and mobile).
-          "bg-white lg:sticky lg:top-0 h-full max-h-dvh lg:h-dvh lg:max-h-dvh overflow-hidden sidebar-aside-inner z-sticky flex flex-col border-r border-gray-200",
-          {
-            "lg:rounded-tl-main": !topNotRounded,
-          }
+          "bg-card lg:bg-transparent lg:sticky lg:top-0 h-full max-h-dvh lg:h-dvh lg:max-h-dvh overflow-hidden sidebar-aside-inner z-sticky flex flex-col",
+          { "border-r border-line": visibleSidebar }
         )}
       >
-        <div className="flex items-center justify-between gap-2 px-3 h-[52px] border-b border-gray-200 shrink-0">
+        <div className="flex items-center justify-between gap-2 px-3 h-[52px] border-b border-line shrink-0">
           <strong className="text-sm font-semibold">
             <I18N id={titleId} />
           </strong>
           <button
             type="button"
-            className="w-9 h-9 rounded-[10px] bg-gray-100 text-gray-800 flex items-center justify-center hover:bg-gray-200"
+            className="w-9 h-9 rounded-[10px] bg-surface text-gray-800 flex items-center justify-center hover:bg-surface-strong"
             onClick={closeSidebar}
             aria-label={getI18Ntext("filter.close")}
           >
@@ -110,29 +106,23 @@ const SectionWithSidebar = ({
   className = "",
   loading = false,
   children = null,
-  topNotRounded = false,
 }: {
   name?: string | null;
   className?: string;
   loading?: boolean;
   children?: ReactNode;
-  topNotRounded?: boolean;
 }) => {
   return (
     <SidebarContextProvider name={name}>
       <Wrapper>
         <section
           className={clsx(
-            "relative min-w-0 max-w-full overflow-hidden bg-white shadow-main",
-            {
-              "rounded-b-main": topNotRounded,
-              "rounded-main": !topNotRounded,
-            },
+            "relative min-w-0 max-w-full overflow-clip border border-line rounded-main",
             className
           )}
         >
           {children}
-          <PageLoading loading={loading} />
+          <PageLoading loading={loading} withSidebar />
         </section>
       </Wrapper>
     </SidebarContextProvider>

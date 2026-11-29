@@ -4,6 +4,7 @@ import UserHub, { UserCaption } from "./user";
 import I18N from "@/i18n";
 import Chip from "@/components/chip";
 import { FlowArrow } from "@/components/svg/trade-arrows";
+import { maskReceivedItem } from "@/config/jokeGame";
 
 const ChangeSection = ({
   result,
@@ -22,17 +23,17 @@ const ChangeSection = ({
   } = result || {};
 
   return (
-    <div className="py-5 border-b border-gray-200" data-tour={tourAnchor}>
+    <div className="p-4 sm:p-5 bg-card border border-line rounded-card shadow-card" data-tour={tourAnchor}>
       <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto_minmax(0,1fr)] gap-x-1.5 sm:gap-x-3 sm:max-w-xl sm:mx-auto">
-        <h3 className="col-start-1 row-start-1 text-sm font-bold text-want mb-2">
+        <h3 className="text-section-label col-start-1 row-start-1 text-ink mb-2">
           <I18N id="results.col.receive" />
         </h3>
-        <h3 className="col-start-5 row-start-1 text-sm font-bold text-secondary mb-2">
+        <h3 className="text-section-label col-start-5 row-start-1 text-ink mb-2">
           <I18N id="results.col.offer" />
         </h3>
 
         <div className="col-start-1 row-start-2 min-w-0 h-full">
-          <ItemChange item={item_from} />
+          <ItemChange item={maskReceivedItem(item_from)} code={result?.item_from_code} />
         </div>
         <div className="col-start-2 row-start-2 self-center">
           <FlowArrow tone="want" />
@@ -44,7 +45,7 @@ const ChangeSection = ({
           <FlowArrow tone="give" />
         </div>
         <div className="col-start-5 row-start-2 min-w-0 h-full">
-          <ItemChange item={item_to} />
+          <ItemChange item={item_to} code={result?.item_to_code} />
         </div>
 
         {received || delivered ? (

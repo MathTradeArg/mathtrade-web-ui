@@ -53,13 +53,13 @@ const ElementInCombo = ({ onToggleExpanse }: ElementInComboProps) => {
       <div className="flex-1 min-w-0">
         <div data-tooltip={title} className="min-w-0 max-w-full">
           <h3
-            className="text-body font-bold cursor-pointer hover:opacity-70 leading-tight truncate"
+            className="text-card-title cursor-pointer hover:opacity-70 leading-tight truncate text-ink"
             onClick={onToggleExpanse}
           >
             {title}
           </h3>
         </div>
-        <div className="flex flex-wrap gap-1 items-center mt-1 w-full min-w-0 max-w-full">
+        <div className="flex flex-wrap gap-1.5 items-center mt-1 w-full min-w-0 max-w-full">
           <StatusBadge
             status={box_status}
             type="box"

@@ -85,10 +85,20 @@ export const PRIVATE_ROUTES = {
     path: privateRoot + "/results",
     enabled: "onlyForMembers",
   },
+  MY_REPORTS: {
+    title: "myReports",
+    path: privateRoot + "/my-reports",
+    enabled: "onlyForMembers",
+  },
   RESULTS_HISTORIAL: {
     title: "resultsHistorial",
     path: privateRoot + "/results-historial",
     enabled: "always",
+  },
+  PARTICIPANTS: {
+    title: "participants",
+    path: privateRoot + "/participants",
+    enabled: "onlyForMembers",
   },
   STATS: {
     title: "statistics",
@@ -144,6 +154,11 @@ export const PRIVATE_ROUTES = {
   ADMIN_SELF_EXCLUDED: {
     title: "adminSelfExcluded",
     path: privateRoot + "/admin/self-excluded",
+    enabled: "onlyForAdmin",
+  },
+  ADMIN_SHIPPING: {
+    title: "adminShipping",
+    path: privateRoot + "/admin/shipping",
     enabled: "onlyForAdmin",
   },
   ADMIN_REPORTS: {

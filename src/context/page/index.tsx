@@ -5,6 +5,7 @@ import useFetch from "@/hooks/useFetch";
 import { useStore } from "@/store";
 import { REFERRAL_LIMIT } from "@/config/referral";
 import { DateIntlFormat } from "@/utils/dateUtils";
+import { firstProvisional } from "@/utils/provisionalDates";
 import type { WantChange } from "@/app/mathtrade/my-wants/useWants";
 
 // Only the login response persists `data.mathtrade` (dates, active, etc.),
@@ -20,6 +21,8 @@ const MIN_REFRESH_INTERVAL_MS = 60 * 1000;
 const MEMBERSHIP_FRESH_MS = 10 * 1000;
 
 export const PageContext = createContext({
+  // Backend EVENT_MODE for this user, from current/: null until it loads.
+  eventMode: null as boolean | null,
   updateMathtrade: (_value?: any) => {},
   pageType: null,
   setPageType: (_value?: any) => {},
@@ -55,6 +58,10 @@ export const PageContext = createContext({
   //
   itemTags: [],
   setItemTags: (_value?: any) => {},
+  // Bumped after an ignore/unignore so components with their own MYTAGS
+  // fetch (the Mis deseos grid) refetch it.
+  tagsReloadValue: 1,
+  bumpTagsReload: () => {},
   users: [],
   setUsers: (_value?: any) => {},
   loadingUsers: false,
@@ -108,6 +115,8 @@ export const PageContext = createContext({
   //
   mustConfirm: false,
   setMustConfirm: (_value?: any) => {},
+  wantsVersion: 0,
+  bumpWantsVersion: () => {},
   mustConfirmDate: null,
   setMustConfirmDate: (_value?: any) => {},
   refreshMembership: () => {},
@@ -147,6 +156,10 @@ const PageContextProvider = ({ children = null }) => {
   const [newMyWantsNum, setNewMyWantsNum] = useState(0);
   const [wantsNumPosition, setWantsNumPosition] = useState(null);
   const [itemTags, setItemTags] = useState([]);
+  const [tagsReloadValue, setTagsReloadValue] = useState(1);
+  const bumpTagsReload = useCallback(() => {
+    setTagsReloadValue(Date.now());
+  }, []);
   const [users, setUsers] = useState([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
 
@@ -162,6 +175,9 @@ const PageContextProvider = ({ children = null }) => {
   }, []);
 
   const [mathtradeUpdated, updateMathtrade] = useState<any>({});
+  // Not persisted: every current/ (load and focus refresh) sets it, which is
+  // how the web follows the backend flag being turned on and off.
+  const [eventMode, setEventMode] = useState<boolean | null>(null);
 
   const isReferrer = useMemo(() => {
     // Admins can browse the referrals-area read-only, same as other
@@ -185,6 +201,8 @@ const PageContextProvider = ({ children = null }) => {
   const afterLoadCurrent = useCallback(
     (current: any) => {
       if (!current) return;
+      // An older backend without the field means no event mode.
+      setEventMode(current.event_mode === true);
       const fresh = current.mathtrade || null;
       if ((fresh?.id ?? null) !== (mathtradeStored?.id ?? null)) {
         // Another edition is active now (or none): store it and start over,
@@ -264,7 +282,6 @@ const PageContextProvider = ({ children = null }) => {
       "signup_close_date",
       "freeze_geek_date",
       "freeze_wants_date",
-      "provisional_results_date",
       "meeting_date",
       "show_results_date",
     ].reduce((obj: Record<string, number>, dateName) => {
@@ -281,9 +298,9 @@ const PageContextProvider = ({ children = null }) => {
     const want =
       $now >= $dates.freeze_geek_date && $now < $dates.freeze_wants_date;
     const commit = want;
-    const provisionalResults =
-      Number.isFinite($dates.provisional_results_date) &&
-      $now >= $dates.provisional_results_date;
+    // Unlocks at the first provisional run (list, or the old scalar).
+    const firstProv = firstProvisional(mathtrade);
+    const provisionalResults = firstProv !== null && $now >= firstProv;
     const results =
       Number.isFinite($dates.show_results_date) &&
       $now >= $dates.show_results_date &&
@@ -364,7 +381,23 @@ const PageContextProvider = ({ children = null }) => {
 
   const [filterData, setFilterData] = useState<Record<string, any>>({});
 
-  const [mustConfirm, setMustConfirm] = useState(false);
+  const [mustConfirm, setMustConfirmRaw] = useState(false);
+  // Bumped on every "a want changed" signal; the duplicates banner refetches
+  // on it. Every want edit calls setMustConfirm(true) (only ever with
+  // literals), which bumps it. A wants reload after an ignore/unignore
+  // (useReloadWantsAndTags) bumps it directly: it changes the wants but must
+  // not touch the commitment.
+  const [wantsVersion, setWantsVersion] = useState(0);
+  const bumpWantsVersion = useCallback(() => {
+    setWantsVersion((n) => n + 1);
+  }, []);
+  const setMustConfirm = useCallback(
+    (value: boolean) => {
+      setMustConfirmRaw(value);
+      if (value === true) bumpWantsVersion();
+    },
+    [bumpWantsVersion]
+  );
   const [mustConfirmDate, setMustConfirmDate] = useState(null);
 
   /* COMMITMENT ****************************************************
@@ -378,7 +411,8 @@ const PageContextProvider = ({ children = null }) => {
   const isCommitted = !!membership?.is_committed;
   const commitmentAt = membership?.commitment ?? null;
   useEffect(() => {
-    setMustConfirm(hasMembership && !isCommitted);
+    // Raw setter: a page load must not count as a want edit.
+    setMustConfirmRaw(hasMembership && !isCommitted);
     setMustConfirmDate(commitmentAt ? DateIntlFormat(commitmentAt) : null);
   }, [hasMembership, isCommitted, commitmentAt]);
 
@@ -477,6 +511,7 @@ const PageContextProvider = ({ children = null }) => {
   return (
     <PageContext.Provider
       value={{
+        eventMode,
         updateMathtrade,
         pageType,
         setPageType,
@@ -513,6 +548,8 @@ const PageContextProvider = ({ children = null }) => {
         //
         itemTags,
         setItemTags,
+        tagsReloadValue,
+        bumpTagsReload,
         users,
         setUsers,
         loadingUsers,
@@ -559,6 +596,8 @@ const PageContextProvider = ({ children = null }) => {
         setFilterData,
         mustConfirm,
         setMustConfirm,
+        wantsVersion,
+        bumpWantsVersion,
         mustConfirmDate,
         setMustConfirmDate,
         refreshMembership,

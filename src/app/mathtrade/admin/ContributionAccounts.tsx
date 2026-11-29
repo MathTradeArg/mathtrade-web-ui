@@ -61,8 +61,8 @@ const ContributionAccounts = ({ mathtradeId }: { mathtradeId: number }) => {
   } = useContributionAccounts(mathtradeId);
 
   return (
-    <div className="relative mt-5 pt-4 border-t border-stroke">
-      <h4 className="font-bold mb-2">
+    <div className="relative mt-5 pt-4 border-t border-line">
+      <h4 className="text-card-title mb-2 text-ink">
         <I18N id="adminPanel.contribution.accountsTitle" />
       </h4>
       {accounts.length === 0 ? (
@@ -82,7 +82,7 @@ const ContributionAccounts = ({ mathtradeId }: { mathtradeId: number }) => {
         ) : (
           <div
             key={account.id}
-            className="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-stroke text-sm"
+            className="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-line text-sm"
           >
             <div className={account.active ? "" : "opacity-50"}>
               <span className="font-bold">{account.holder_name}</span>
@@ -91,7 +91,7 @@ const ContributionAccounts = ({ mathtradeId }: { mathtradeId: number }) => {
               {account.cbu ? ` · ${account.cbu}` : ""}
               {account.bank ? ` · ${account.bank}` : ""}
               {account.active ? null : (
-                <span className="ml-2 uppercase text-[10px] font-bold bg-gray-400 text-white px-2 py-[3px] rounded-full">
+                <span className="ml-2 uppercase text-[10px] font-bold bg-gray-400 text-white px-2 py-[3px] rounded-md">
                   <I18N id="adminPanel.contribution.inactive" />
                 </span>
               )}

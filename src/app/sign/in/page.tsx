@@ -6,7 +6,7 @@ import { GoogleReCaptchaProvider } from "react-google-recaptcha-v3";
 import { GOOGLE_RECAPTCHA_CLIENT_KEY } from "@/config";
 import { PUBLIC_ROUTES } from "@/config";
 import ErrorAlert from "@/components/errorAlert";
-import { LoadingBox } from "@/components/loading";
+import { PageLoading } from "@/components/loading";
 import ChangePassword from "./changePassword";
 import Button from "@/components/button";
 import Alink from "@/components/link";
@@ -39,10 +39,10 @@ const SignInContent = () => {
       ) : (
         <>
           <div className="text-center pb-2">
-            <h1 className="text-3xl  font-bold mb-2">
+            <h1 className="text-page-title text-ink mb-2">
               <I18N id="sign.Title" />
             </h1>
-            <p className="text-gray-400">
+            <p className="text-ink-muted">
               <I18N id="sign.instruction" />
             </p>
           </div>
@@ -89,7 +89,7 @@ const SignInContent = () => {
             <ErrorAlert error={error} />
 
             <div className="text-center mb-3">
-              <Button ariaLabel="btn.Enter">
+              <Button color="sun" ariaLabel="btn.Enter">
                 <I18N id="btn.Enter" />
               </Button>
             </div>
@@ -113,7 +113,7 @@ const SignInContent = () => {
               </Button>
             </div>
           ) : null}
-          <LoadingBox loading={loading} />
+          <PageLoading loading={loading} />
         </>
       )}
     </div>
