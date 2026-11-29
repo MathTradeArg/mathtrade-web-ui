@@ -21,9 +21,11 @@ export const STATUS_STYLE: Record<string, string> = {
 export const ReceiptUpload = ({
   endpoint,
   onUploaded,
+  fields,
 }: {
   endpoint: string;
   onUploaded: () => void;
+  fields?: Record<string, string | number>;
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -72,6 +74,9 @@ export const ReceiptUpload = ({
             return;
           }
           const formData = new FormData();
+          Object.entries(fields ?? {}).forEach(([key, value]) =>
+            formData.append(key, String(value)),
+          );
           formData.append("file", file as File);
           sendReceipt({ params: formData });
         }}

@@ -176,6 +176,8 @@ const endpoints = {
   POST_PAYMENT_REFUND_MARK: "api/mathtrades/$[1]/payments/refunds/$[2]/mark-refunded/",
   POST_PAYMENT_REFUND_UNDO: "api/mathtrades/$[1]/payments/refunds/$[2]/undo-refunded/",
   POST_PAYMENT_RECEIPT: "api/mathtrades/$[mathtradeId]/payment-receipts/",
+  POST_REMITO_RECEIPT: "api/mathtrades/$[mathtradeId]/remito-receipts/",
+  GET_REMITO_RECEIPT_FILE: "api/mathtrades/$[1]/remito-receipts/$[2]/receipt/",
   GET_PAYMENT_RECEIPTS: "api/mathtrades/$[1]/payment-receipts/",
   GET_PAYMENT_RECEIPT_FILE: "api/mathtrades/$[1]/payment-receipts/$[2]/receipt/",
   POST_PAYMENT_RECEIPT_APPROVE: "api/mathtrades/$[1]/payment-receipts/$[2]/approve/",
