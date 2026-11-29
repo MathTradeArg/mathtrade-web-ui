@@ -33,7 +33,8 @@ export const isOrganizationCostsSettled = (
   const outcome = paymentOutcome(net);
   if (outcome === "zero") return true;
   if (outcome === "transfer") return receipt?.status === "approved";
+  if (!refund) return true;
   return (
-    refund?.status === "submitted" || refund?.status === "refunded" || refund?.status === "donated"
+    refund.status === "submitted" || refund.status === "refunded" || refund.status === "donated"
   );
 };

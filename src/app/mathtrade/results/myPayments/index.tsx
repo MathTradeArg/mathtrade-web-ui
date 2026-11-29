@@ -3,7 +3,7 @@ import { useState } from "react";
 import I18N from "@/i18n";
 import CopyValue from "@/components/copyValue";
 import { formatDueDate } from "../../../../utils/paymentsEmail.ts";
-import { amountSign, formatAmount, negateAmount } from "@/utils/money";
+import { amountSign, formatAmount, negateAmount, parseCents } from "@/utils/money";
 import ReceiptSection from "./ReceiptSection";
 import RefundSection from "./RefundSection";
 import RemitoSection from "./RemitoSection";
@@ -69,6 +69,11 @@ const MyPayments = ({
   const hasShipping = Number(shipping_amount) > 0;
   const collapsible = breakdown.length > COLLAPSE_OVER;
   const settled = isOrganizationCostsSettled(net_amount, receipt, refund);
+  const remitoCreditApplied = remitos.reduce(
+    (total, remito) => total + (parseCents(remito.credit_applied) ?? 0),
+    0,
+  );
+  const refundLeft = refund?.amount ?? (remitoCreditApplied > 0 ? "0.00" : refundAmount(net_amount));
   const open = costsOpen ?? !settled;
 
   return (
@@ -108,9 +113,7 @@ const MyPayments = ({
                 <I18N id={`payments.outcome.${outcome}.label`} />
               </p>
               <p className="text-2xl font-bold mb-2">
-                {outcome === "refund"
-                  ? formatAmount(refundAmount(net_amount))
-                  : formatAmount(net_amount)}
+                {outcome === "refund" ? formatAmount(refundLeft) : formatAmount(net_amount)}
               </p>
               {outcome === "transfer" && formatDueDate(data.payments_due_date) ? (
                 <p className="text-sm font-medium mb-2">
@@ -137,7 +140,7 @@ const MyPayments = ({
                     <span>{formatAmount(shipping_amount)}</span>
                   </li>
                 )}
-                {hasCredit && (
+                {hasCredit && outcome !== "refund" && (
                   <li className="flex justify-between gap-2">
                     <span>
                       <I18N id="payments.toTransfer.credit" />

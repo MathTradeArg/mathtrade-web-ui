@@ -26,6 +26,8 @@ export type RemitoPayment = {
   remito_id: number;
   destination: string;
   amount: string;
+  credit_applied: string;
+  amount_to_pay: string;
   account: PaymentAccount | null;
   receipt: PaymentReceipt;
 };
@@ -40,6 +42,8 @@ export type RefundState = {
   submitted_at: string | null;
   refunded_at: string | null;
   amount: string | null;
+  // Part of the credit used to pay remitos (already out of `amount`); absent in old bodies.
+  applied_to_remitos?: string;
   // The participant can waive the refund and donate it (false in the admin
   // preview, once refunded or donated). Absent in old bodies.
   can_donate?: boolean;
