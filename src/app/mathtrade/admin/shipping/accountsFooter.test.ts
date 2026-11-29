@@ -55,3 +55,22 @@ test("donated is a refund row status with i18n and a filter label", () => {
   assert.ok(es["adminPayments.refunds.status.donated"]);
   assert.ok(es["adminPayments.refunds.filter.donated"]);
 });
+
+test("credit applied to remitos is not refunded and the identity still holds", () => {
+  const s = {
+    totals: { net: "-80.00", balance: "-80.00" },
+    refunds: {
+      due_total: "30.00",
+      donated: { count: 0, total: "0.00" },
+      applied_to_remitos: { total: "50.00" },
+    },
+  };
+  const f = accountsFooter(s);
+  assert.equal(f.incoming, "0.00");
+  assert.equal(f.applied, "50.00");
+  assert.equal(footerIdentityHolds(s), true);
+});
+
+test("without applied credit the footer is unchanged", () => {
+  assert.equal(accountsFooter(summary).applied, "0.00");
+});

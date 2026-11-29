@@ -7,7 +7,9 @@ import I18N from "@/i18n";
 import useFetch from "@/hooks/useFetch";
 import { DateIntlFormat } from "@/utils/dateUtils";
 import {
+  amountSign,
   formatAmount,
+  negateAmount,
   parseCents,
   parsePriceInput,
   priceToInput,
@@ -111,6 +113,18 @@ const AccountsTable = ({ summary }: { summary: PaymentsSummary }) => {
                 </td>
                 <td className="py-1 pl-2" />
               </tr>
+              {amountSign(footer.applied) > 0 ? (
+                <tr className="text-gray-500">
+                  <td className="py-1 pr-2">
+                    <I18N id="adminPayments.accounts.footerRemitoCredit" />
+                  </td>
+                  <td className="py-1 px-2" />
+                  <td className="py-1 px-2 text-right whitespace-nowrap">
+                    {formatAmount(negateAmount(footer.applied))}
+                  </td>
+                  <td className="py-1 pl-2" />
+                </tr>
+              ) : null}
               {footer.donatedCount > 0 ? (
                 <tr className="text-gray-500">
                   <td className="py-1 pr-2">

@@ -55,9 +55,14 @@ test("settled: refund once the account is loaded, refunded or donated", () => {
     assert.equal(isOrganizationCostsSettled("-50.00", null, { status }), true, status);
   }
   assert.equal(isOrganizationCostsSettled("-50.00", null, { status: "missing" }), false);
-  assert.equal(isOrganizationCostsSettled("-50.00", null, null), false);
+  assert.equal(isOrganizationCostsSettled("-50.00", null, null), true);
 });
 
 test("settled: a zero balance is always settled", () => {
   assert.equal(isOrganizationCostsSettled("0.00", null, null), true);
+});
+
+test("settled: a refund fully used to pay remitos leaves nothing to load", () => {
+  assert.equal(isOrganizationCostsSettled("-50.00", null, null), true);
+  assert.equal(isOrganizationCostsSettled("-50.00", null, undefined), true);
 });
