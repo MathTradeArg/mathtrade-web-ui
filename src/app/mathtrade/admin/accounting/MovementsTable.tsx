@@ -21,7 +21,7 @@ const formatDay = (isoDate: string) => {
 const t = (key: string) => getI18Ntext(`adminAccounting.movements.${key}`);
 
 const KINDS = ["income", "expense"] as const;
-const SOURCES = ["contribution", "payment", "remito", "refund"] as const;
+const SOURCES = ["contribution", "payment", "remito", "refund", "manual"] as const;
 
 const MovementsTable = ({
   mathtradeId,
@@ -92,11 +92,13 @@ const MovementsTable = ({
           onChange={(e) => changeFilters({ account: e.target.value })}
         >
           <option value="">{t("filter.accountAll")}</option>
-          {accounts.map((account) => (
-            <option key={account.account_id} value={account.account_id}>
-              {account.holder_name}
-            </option>
-          ))}
+          {accounts
+            .filter((account) => account.account_id !== null)
+            .map((account) => (
+              <option key={account.account_id} value={account.account_id as number}>
+                {account.holder_name}
+              </option>
+            ))}
         </select>
         <label className="text-sm flex flex-col gap-1">
           {t("filter.from")}
@@ -168,7 +170,7 @@ const MovementsTable = ({
                 <td className="p-2 min-w-0 break-words">
                   {movement.member}
                   {movement.concept ? <span className="block text-gray-600">{movement.concept}</span> : null}
-                  {movement.manual ? (
+                  {movement.manual && movement.source !== "manual" ? (
                     <span className="block text-xs text-gray-600">{t("manual")}</span>
                   ) : null}
                 </td>

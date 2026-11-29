@@ -88,6 +88,7 @@ const useMovements = (mathtradeId: number | null, mathtradeName: string | undefi
             payment: t("source.payment"),
             remito: t("source.remito"),
             refund: t("source.refund"),
+            manual: t("source.manual"),
           },
           manual: t("manual"),
         },

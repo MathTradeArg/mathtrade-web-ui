@@ -20,6 +20,7 @@ const labels = {
     payment: "Mis pagos",
     remito: "Remito",
     refund: "Reembolso",
+    manual: "Carga manual",
   },
   manual: "Sin comprobante",
 };
@@ -96,4 +97,17 @@ test("worksheet writes the amount as a number cell", () => {
 test("file name is contabilidad-<edition>-<local date>.xlsx", () => {
   assert.equal(movementsFileName("MT 8", new Date(2026, 10, 29)), "contabilidad-mt-8-2026-11-29.xlsx");
   assert.equal(movementsFileName(undefined, new Date(2026, 10, 29)), "contabilidad-edicion-2026-11-29.xlsx");
+});
+
+test("a manual income row shows its source, concept and note and keeps the positive sign", () => {
+  const income = movement({
+    id: "manual:3", kind: "income", source: "manual", amount: "500.25", account_id: null,
+    account_label: "", member: null, manual: true, concept: "Saldo MT 7", note: "Arrastre",
+  });
+  const [, row] = buildMovementsRows([income], labels);
+  assert.equal(row[2].v, "Carga manual");
+  assert.equal(row[4].v, "");
+  assert.equal(row[5].v, "Saldo MT 7");
+  assert.equal(row[7].v, "Arrastre");
+  assert.equal(signedMovementAmount(income), "500.25");
 });

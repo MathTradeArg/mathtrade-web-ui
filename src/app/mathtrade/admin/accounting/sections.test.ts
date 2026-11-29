@@ -10,7 +10,7 @@ const es: Record<string, string> = JSON.parse(
 test("sections come in the agreed order", () => {
   assert.deepEqual(
     [...ACCOUNTING_SECTIONS],
-    ["summary", "movements", "approvals", "refunds", "expenses", "accounts"]
+    ["summary", "movements", "approvals", "refunds", "manual", "accounts"]
   );
 });
 

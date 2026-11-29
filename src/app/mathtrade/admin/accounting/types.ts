@@ -1,7 +1,7 @@
 export type CountTotal = { count: number; total: string };
 
 export type AccountBreakdown = {
-  account_id: number;
+  account_id: number | null;
   holder_name: string;
   alias: string;
   active: boolean;
@@ -11,7 +11,7 @@ export type AccountBreakdown = {
 };
 
 export type AccountingSummaryData = {
-  income: { contributions: string; payments: string; remitos: string; total: string };
+  income: { contributions: string; payments: string; remitos: string; manual: string; total: string };
   expenses: { refunds: string; manual: string; total: string };
   balance: string;
   by_account: AccountBreakdown[];
@@ -21,7 +21,7 @@ export type AccountingSummaryData = {
 };
 
 export type MovementKind = "income" | "expense";
-export type MovementSource = "contribution" | "payment" | "remito" | "refund";
+export type MovementSource = "contribution" | "payment" | "remito" | "refund" | "manual";
 
 export type Movement = {
   id: string;
@@ -31,7 +31,7 @@ export type Movement = {
   amount: string;
   account_id: number | null;
   account_label: string;
-  member: string;
+  member: string | null;
   manual: boolean;
   concept: string;
   note: string;
@@ -54,3 +54,30 @@ export type MovementFilters = {
   dateFrom: string;
   dateTo: string;
 };
+
+export type ManualMovementKind = "income" | "expense";
+
+export type ManualMovement = {
+  id: number;
+  kind: ManualMovementKind;
+  date: string;
+  amount: string;
+  concept: string;
+  account: number | null;
+  note: string;
+  created_by: string | null;
+  updated_by: string | null;
+};
+
+export type ManualMovementPayload = {
+  kind: ManualMovementKind;
+  date: string;
+  amount: string;
+  concept: string;
+  account: number | null;
+  note: string;
+};
+
+export type ManualMovementField = "kind" | "date" | "amount" | "concept" | "account" | "note";
+
+export type ManualMovementErrors = Partial<Record<ManualMovementField, string>>;

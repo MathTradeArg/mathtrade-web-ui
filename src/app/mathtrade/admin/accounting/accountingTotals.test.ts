@@ -6,7 +6,7 @@ import type { AccountingSummaryData } from "./types.ts";
 const none = { count: 0, total: "0.00" };
 
 const summary: AccountingSummaryData = {
-  income: { contributions: "1000.01", payments: "2500.50", remitos: "333.34", total: "3833.85" },
+  income: { contributions: "1000.01", payments: "2500.50", remitos: "333.34", manual: "0.00", total: "3833.85" },
   expenses: { refunds: "100.10", manual: "0.00", total: "100.10" },
   balance: "3733.75",
   by_account: [
@@ -32,4 +32,9 @@ test("income minus expenses equals the balance", () => {
 test("the per account balances add up to income minus manual expenses", () => {
   const totals = accountingTotals(summary);
   assert.equal(totals.accountsBalanceCents, totals.incomeCents);
+});
+
+test("manual income counts as income", () => {
+  const withManual = { ...summary, income: { ...summary.income, manual: "500.25" } };
+  assert.equal(accountingTotals(withManual).incomeCents, accountingTotals(summary).incomeCents + 50025);
 });

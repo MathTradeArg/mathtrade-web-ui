@@ -59,6 +59,7 @@ const AccountingSummary = ({ summary }: { summary: AccountingSummaryData }) => {
         <Card label="adminAccounting.income.contributions" amount={income.contributions} />
         <Card label="adminAccounting.income.payments" amount={income.payments} />
         <Card label="adminAccounting.income.remitos" amount={income.remitos} />
+        <Card label="adminAccounting.income.manual" amount={income.manual} />
         <Card label="adminAccounting.income.total" amount={income.total} strong />
       </Group>
       <Group title="adminAccounting.expenses.title">
@@ -96,9 +97,11 @@ const AccountingSummary = ({ summary }: { summary: AccountingSummaryData }) => {
               </thead>
               <tbody>
                 {by_account.map((row) => (
-                  <tr key={row.account_id} className="border-t border-line">
+                  <tr key={row.account_id ?? "none"} className="border-t border-line">
                     <td className="p-2">
-                      {row.holder_name} ({row.alias})
+                      {row.account_id === null
+                        ? getI18Ntext("adminAccounting.byAccount.unassigned")
+                        : `${row.holder_name} (${row.alias})`}
                       {row.active ? null : (
                         <span className="ml-2 text-xs text-gray-600">
                           {getI18Ntext("adminAccounting.byAccount.inactive")}

@@ -25,10 +25,10 @@ export const buildMovementsRows = (
     textCell(labels.kinds[movement.kind]),
     textCell(labels.sources[movement.source]),
     textCell(movement.account_label),
-    textCell(movement.member),
+    textCell(movement.member ?? ""),
     textCell(movement.concept),
     moneyCell(signedMovementAmount(movement)),
-    textCell(movement.manual ? labels.manual : movement.note),
+    textCell(movement.manual && movement.source !== "manual" ? labels.manual : movement.note),
   ]),
 ];
 
