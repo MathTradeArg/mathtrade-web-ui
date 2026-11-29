@@ -73,7 +73,7 @@ const ItemReportsView = ({ tabs }: { tabs: ReactNode }) => {
 
   // The whole edition (open and resolved): the filter bar works on it
   // client-side, so the status counts come for free.
-  const params = useMemo(() => ({ event: "1" }), []);
+  const params = useMemo(() => ({ edition: "active" }), []);
 
   // The deep link below must not conclude "not in the list" before the
   // first load.
