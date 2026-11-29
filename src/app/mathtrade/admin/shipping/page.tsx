@@ -16,6 +16,7 @@ import LabelsPanel from "./LabelsPanel";
 import TablesTab from "./TablesTab";
 import PublishControl from "./PublishControl";
 import PaymentsControl from "./PaymentsControl";
+import RemitosPanel from "./RemitosPanel";
 import type {
   ShippingItem,
   ShippingKind,
@@ -32,11 +33,13 @@ const TABS = [
   "adminShipping.tab.tables",
   "adminShipping.tab.labels",
   "adminShipping.tab.payments",
+  "adminShipping.tab.remitos",
 ];
 const TAB_ROUTES = 0;
 const TAB_ITEMS = 1;
 const TAB_TABLES = 2;
 const TAB_PAYMENTS = 4;
+const TAB_REMITOS = 5;
 
 type Filters = { origin: number | "all"; kind: ShippingKind | "all" };
 
@@ -270,6 +273,8 @@ const AdminShippingPage = () => {
                 />
               ) : tab === TAB_PAYMENTS ? (
                 <PaymentsControl />
+              ) : tab === TAB_REMITOS ? (
+                <RemitosPanel />
               ) : (
                 <>
                   <PublishControl

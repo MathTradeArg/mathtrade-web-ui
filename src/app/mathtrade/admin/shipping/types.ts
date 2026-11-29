@@ -202,3 +202,38 @@ export type RefundDonationRow = {
 };
 
 export type RefundListRow = RefundRow | RefundMissingRow | RefundDonationRow;
+
+export type RemitoLocation = { id: number; name: string; code: string | null };
+export type RemitoBoxRow = {
+  id: number;
+  number: number | null;
+  destination_name: string;
+  games: number;
+};
+export type Remito = {
+  id: number;
+  destination: RemitoLocation;
+  total_amount: string;
+  created_at: string;
+  created_by: string | null;
+  boxes: RemitoBoxRow[];
+  shares_count: number;
+  shares_total: string;
+};
+export type RemitoShareRow = {
+  membership_id: number;
+  first_name: string;
+  last_name: string;
+  location: string | null;
+  units: number;
+  amount: string;
+  account: { holder_name: string; alias: string } | null;
+};
+export type RemitoDetail = Remito & { shares: RemitoShareRow[] };
+export type EligibleBox = {
+  id: number;
+  number: number | null;
+  destination: RemitoLocation;
+  games: number;
+  units: number;
+};
