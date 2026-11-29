@@ -123,6 +123,7 @@ const RemitosPanel = () => {
     remitos,
     eligible,
     details,
+    emailTests,
     loading,
     saving,
     error,
@@ -132,6 +133,7 @@ const RemitosPanel = () => {
     remove,
     showDetail,
     viewFile,
+    sendEmailTest,
     reload,
   } = useRemitos();
   const [editing, setEditing] = useState<Remito | null>(null);
@@ -308,6 +310,11 @@ const RemitosPanel = () => {
             ))}
           </div>
         )}
+        {editing ? null : (
+          <p className="text-xs text-gray-500 mb-3">
+            <I18N id="adminRemitos.create.emailNotice" />
+          </p>
+        )}
         <ErrorAlert error={localError || errorSave} />
         <div className="flex flex-col sm:flex-row gap-2">
           <Button sm type="button" disabled={!canSubmit} onClick={submit}>
@@ -378,6 +385,15 @@ const RemitosPanel = () => {
               sm
               outline
               type="button"
+              disabled={emailTests[remito.id] === "sending"}
+              onClick={() => sendEmailTest(remito)}
+            >
+              <I18N id="adminRemitos.emailTest.button" />
+            </Button>
+            <Button
+              sm
+              outline
+              type="button"
               onClick={() => startEditing(remito)}
             >
               <I18N id="adminRemitos.list.edit" />
@@ -392,6 +408,16 @@ const RemitosPanel = () => {
               <I18N id="adminRemitos.list.delete" />
             </Button>
           </div>
+          {emailTests[remito.id] === "ok" ? (
+            <p className="text-xs text-green-700 mt-2">
+              <I18N id="adminRemitos.emailTest.sent" />
+            </p>
+          ) : null}
+          {emailTests[remito.id] === "error" ? (
+            <p className="text-xs text-red-700 mt-2">
+              <I18N id="adminRemitos.emailTest.error" />
+            </p>
+          ) : null}
           {expanded === remito.id && details[remito.id] ? (
             <div className="mt-3">
               <SharesTable detail={details[remito.id]} />

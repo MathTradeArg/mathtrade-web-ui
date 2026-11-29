@@ -5,6 +5,8 @@ import { useStore } from "@/store";
 import { openAuthenticatedFile } from "@/hooks/useFetch/utils";
 import type { EligibleBox, Remito, RemitoDetail } from "./types";
 
+export type EmailTestStatus = "sending" | "ok" | "error";
+
 export type RemitoForm = {
   totalAmount: string;
   boxIds: number[];
@@ -23,6 +25,9 @@ const useRemitos = () => {
   const mathtradeId = useStore((state) => state.data?.mathtrade?.id) ?? null;
   const urlParams = useMemo(() => [mathtradeId ?? 0], [mathtradeId]);
   const [details, setDetails] = useState<Record<number, RemitoDetail>>({});
+  const [emailTests, setEmailTests] = useState<
+    Record<number, EmailTestStatus>
+  >({});
 
   const [loadRemitos, remitos, loadingList, errorList] = useFetch({
     endpoint: "GET_REMITOS",
@@ -65,6 +70,12 @@ const useRemitos = () => {
     afterLoad: reload,
   });
 
+  const [emailTestApi] = useFetch({
+    endpoint: "POST_REMITO_EMAIL_TEST",
+    method: "POST",
+    urlParams,
+  });
+
   const create = useCallback(
     (form: RemitoForm) => createApi({ params: toFormData(form) }),
     [createApi],
@@ -77,6 +88,17 @@ const useRemitos = () => {
   const remove = useCallback(
     (remito: Remito) => removeApi({ urlParams: [remito.id] }),
     [removeApi],
+  );
+  const sendEmailTest = useCallback(
+    async (remito: Remito) => {
+      setEmailTests((prev) => ({ ...prev, [remito.id]: "sending" }));
+      const result = await emailTestApi({ urlParams: [remito.id] });
+      setEmailTests((prev) => ({
+        ...prev,
+        [remito.id]: result ? "ok" : "error",
+      }));
+    },
+    [emailTestApi],
   );
   const showDetail = useCallback(
     async (remito: Remito) => {
@@ -98,6 +120,7 @@ const useRemitos = () => {
     remitos: (remitos || []) as Remito[],
     eligible: (eligible || []) as EligibleBox[],
     details,
+    emailTests,
     loading:
       loadingList ||
       loadingEligible ||
@@ -114,6 +137,7 @@ const useRemitos = () => {
     remove,
     showDetail,
     viewFile,
+    sendEmailTest,
     reload,
   };
 };

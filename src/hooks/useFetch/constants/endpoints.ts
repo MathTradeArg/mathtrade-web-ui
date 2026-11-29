@@ -194,6 +194,7 @@ const endpoints = {
   PATCH_REMITO: "api/mathtrades/$[1]/remitos/$[2]/",
   DELETE_REMITO: "api/mathtrades/$[1]/remitos/$[2]/",
   GET_REMITO_FILE: "api/mathtrades/$[1]/remitos/$[2]/file/",
+  POST_REMITO_EMAIL_TEST: "api/mathtrades/$[1]/remitos/$[2]/email-test/",
   GET_SHIPPING_TABLES: "api/mathtrades/$[mathtradeId]/tables/",
   POST_SHIPPING_TABLES: "api/mathtrades/$[mathtradeId]/tables/",
   ADMIN_GET_USERS: "api/mathtrades/$[mathtradeId]/admin-users/",
