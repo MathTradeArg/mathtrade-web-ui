@@ -21,6 +21,15 @@ export type PaymentReceipt = {
   can_upload: boolean;
 };
 
+export type RemitoPayment = {
+  id: number;
+  remito_id: number;
+  destination: string;
+  amount: string;
+  account: PaymentAccount | null;
+  receipt: PaymentReceipt;
+};
+
 export type RefundState = {
   status: "missing" | "submitted" | "refunded" | "donated";
   holder_name: string;
@@ -63,6 +72,7 @@ export type MyPayments =
       account: PaymentAccount | null;
       // null for an admin who is not a member.
       receipt: PaymentReceipt | null;
+      remitos?: RemitoPayment[];
     };
 
 export type PublishedPayments = Extract<MyPayments, { published: true }>;

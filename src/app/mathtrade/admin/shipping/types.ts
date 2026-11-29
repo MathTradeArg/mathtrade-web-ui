@@ -202,3 +202,69 @@ export type RefundDonationRow = {
 };
 
 export type RefundListRow = RefundRow | RefundMissingRow | RefundDonationRow;
+
+export type RemitoLocation = { id: number; name: string; code: string | null };
+export type RemitoBoxRow = {
+  id: number;
+  number: number | null;
+  destination_name: string;
+  games: number;
+};
+export type Remito = {
+  id: number;
+  destination: RemitoLocation;
+  total_amount: string;
+  created_at: string;
+  created_by: string | null;
+  boxes: RemitoBoxRow[];
+  shares_count: number;
+  shares_total: string;
+  collection: RemitoCollection;
+};
+export type RemitoCollectionBucket = { count: number; amount: string };
+export type RemitoCollection = {
+  approved: RemitoCollectionBucket;
+  pending: RemitoCollectionBucket;
+  rejected: RemitoCollectionBucket;
+  missing: RemitoCollectionBucket;
+  expected: string;
+};
+export type RemitoReceiptStatus = "pending" | "approved" | "rejected";
+export type RemitoReceiptRow = {
+  id: number;
+  share_id: number;
+  remito_id: number;
+  destination: string;
+  membership_id: number;
+  user_id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  location: string | null;
+  amount: string;
+  status: RemitoReceiptStatus;
+  rejection_reason: string;
+  submitted_at: string;
+  reviewed_at: string | null;
+  reviewed_by: string | null;
+  account: { id: number; holder_name: string; alias: string };
+};
+export type RemitoShareRow = {
+  membership_id: number;
+  first_name: string;
+  last_name: string;
+  location: string | null;
+  units: number;
+  amount: string;
+  account: { holder_name: string; alias: string } | null;
+  receipt_status: RemitoReceiptStatus | "missing";
+  receipt_id: number | null;
+};
+export type RemitoDetail = Remito & { shares: RemitoShareRow[] };
+export type EligibleBox = {
+  id: number;
+  number: number | null;
+  destination: RemitoLocation;
+  games: number;
+  units: number;
+};

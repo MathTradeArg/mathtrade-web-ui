@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { hasPaymentsTab, paymentOutcome, refundAmount } from "./paymentOutcome.ts";
+import {
+  hasPaymentsTab,
+  isOrganizationCostsSettled,
+  paymentOutcome,
+  refundAmount,
+} from "./paymentOutcome.ts";
 
 const base = {
   published: true,
@@ -28,4 +33,31 @@ test("tab: shown with games, or credit-only, or a refund", () => {
   assert.equal(hasPaymentsTab({ ...base, games_count: 2 }), true);
   assert.equal(hasPaymentsTab({ ...base, credit_amount: "5000.00" }), true);
   assert.equal(hasPaymentsTab({ ...base, refund: { status: "missing" } }), true);
+});
+
+test("tab: shown with only a remito, hidden with an empty list or unpublished", () => {
+  assert.equal(hasPaymentsTab({ ...base, remitos: [{ id: 1 }] }), true);
+  assert.equal(hasPaymentsTab({ ...base, remitos: [] }), false);
+  assert.equal(hasPaymentsTab({ published: false, remitos: [{ id: 1 }] } as any), false);
+});
+
+test("settled: transfer only with an approved receipt", () => {
+  assert.equal(isOrganizationCostsSettled("100.00", { status: "approved" }, null), true);
+  for (const status of ["pending", "rejected", "missing"] as const) {
+    assert.equal(isOrganizationCostsSettled("100.00", { status }, null), false, status);
+  }
+  assert.equal(isOrganizationCostsSettled("100.00", null, null), false);
+  assert.equal(isOrganizationCostsSettled("100.00", undefined, undefined), false);
+});
+
+test("settled: refund once the account is loaded, refunded or donated", () => {
+  for (const status of ["submitted", "refunded", "donated"] as const) {
+    assert.equal(isOrganizationCostsSettled("-50.00", null, { status }), true, status);
+  }
+  assert.equal(isOrganizationCostsSettled("-50.00", null, { status: "missing" }), false);
+  assert.equal(isOrganizationCostsSettled("-50.00", null, null), false);
+});
+
+test("settled: a zero balance is always settled", () => {
+  assert.equal(isOrganizationCostsSettled("0.00", null, null), true);
 });

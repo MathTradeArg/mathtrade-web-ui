@@ -1,5 +1,5 @@
 import { amountSign, absAmount } from "../../../../utils/money.ts";
-import type { MyPayments } from "./types";
+import type { MyPayments, PaymentReceipt, RefundState } from "./types";
 
 // What "Mis pagos" has to show, decided from the net amount (base + shipping
 // - registration credit). Pure so it can be tested without React.
@@ -21,5 +21,19 @@ export const hasPaymentsTab = (payments: MyPayments | null | undefined): boolean
   if (!payments || payments.published !== true) return false;
   const body = payments as Published;
   if (!Array.isArray(body.breakdown)) return false;
-  return body.games_count > 0 || amountSign(body.credit_amount) > 0 || !!body.refund;
+  const hasRemitos = Array.isArray(body.remitos) && body.remitos.length > 0;
+  return body.games_count > 0 || amountSign(body.credit_amount) > 0 || !!body.refund || hasRemitos;
+};
+
+export const isOrganizationCostsSettled = (
+  net: unknown,
+  receipt: Pick<PaymentReceipt, "status"> | null | undefined,
+  refund: Pick<RefundState, "status"> | null | undefined,
+): boolean => {
+  const outcome = paymentOutcome(net);
+  if (outcome === "zero") return true;
+  if (outcome === "transfer") return receipt?.status === "approved";
+  return (
+    refund?.status === "submitted" || refund?.status === "refunded" || refund?.status === "donated"
+  );
 };
