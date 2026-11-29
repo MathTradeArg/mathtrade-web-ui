@@ -2,11 +2,27 @@ import Icon from "@/components/icon";
 import clsx from "clsx";
 import { getI18Ntext } from "@/i18n";
 
-const Output = ({ data, name, value, className, ariaLabel, icon }) => {
+type OutputProps = {
+  data?: Record<string, any> | null;
+  name?: string;
+  value?: string;
+  className?: string;
+  ariaLabel?: string;
+  icon?: string;
+};
+
+const Output = ({
+  data,
+  name,
+  value,
+  className,
+  ariaLabel,
+  icon,
+}: OutputProps) => {
   return (
     <div
       className={clsx("flex items-stretch relative", className)}
-      aria-label={ariaLabel ? getI18Ntext(ariaLabel) : null}
+      aria-label={ariaLabel ? getI18Ntext(ariaLabel) : undefined}
     >
       <div
         className={clsx(
@@ -20,7 +36,7 @@ const Output = ({ data, name, value, className, ariaLabel, icon }) => {
       </div>
 
       {icon ? (
-        <div className="input-icon border text-gray-500 border-stroke order-1 border-r-0 rounded-tl-md rounded-bl-md w-[45px] flex flex-col justify-center items-center bg-gray-100">
+        <div className="input-icon border border-stroke order-1 border-r-0 rounded-tl-md rounded-bl-md w-[45px] flex flex-col justify-center items-center bg-bggback/10 text-bggback">
           <Icon type={icon} />
         </div>
       ) : null}

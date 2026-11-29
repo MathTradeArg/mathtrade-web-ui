@@ -2,6 +2,28 @@ import clsx from "clsx";
 import { getI18Ntext } from "@/i18n";
 import Icon from "@/components/icon";
 import { useEffect, useState } from "react";
+import type { ChangeEvent, FocusEvent } from "react";
+
+type InputProps = {
+  type?: string;
+  name: string;
+  placeholder?: string;
+  noTranslatePlaceholder?: boolean;
+  size?: "md" | "sm";
+  onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
+  onBlur?: (event: FocusEvent<HTMLInputElement>) => void;
+  onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
+  disabled?: boolean;
+  disabledInput?: boolean;
+  autocomplete?: string;
+  ariaLabel?: string;
+  icon?: string;
+  min?: number | string;
+  max?: number | string;
+  step?: number | string;
+  data?: Record<string, any> | null;
+  maxlength?: number;
+};
 
 const Input = ({
   type = "text",
@@ -23,7 +45,7 @@ const Input = ({
   step = undefined,
   data = undefined,
   maxlength = undefined,
-}) => {
+}: InputProps) => {
   const [typeInput, setTypeInput] = useState(type);
   const [valueInput, setValueInput] = useState("");
 
@@ -52,9 +74,8 @@ const Input = ({
             ? noTranslatePlaceholder
               ? placeholder
               : getI18Ntext(placeholder)
-            : null
+            : undefined
         }
-        //defaultValue={defaultValueInput}
         value={valueInput}
         onChange={(e) => {
           if (!disabledInput) {
@@ -66,7 +87,7 @@ const Input = ({
         onFocus={onFocus}
         disabled={disabled}
         autoComplete={autocomplete}
-        aria-label={ariaLabel ? getI18Ntext(ariaLabel) : null}
+        aria-label={ariaLabel ? getI18Ntext(ariaLabel) : undefined}
         min={min}
         max={max}
         step={step}
@@ -75,7 +96,7 @@ const Input = ({
       {icon ? (
         <div
           className={clsx(
-            "input-icon border text-gray-500 border-stroke order-1 border-r-0 rounded-tl-md rounded-bl-md w-[45px] flex flex-col justify-center items-center bg-gray-100",
+            "input-icon border border-stroke order-1 border-r-0 rounded-tl-md rounded-bl-md w-[45px] flex flex-col justify-center items-center bg-bggback/10 text-bggback",
             {
               "peer-focus:border-primary peer-focus:shadow-[0_0_6px_theme(colors.primary)]":
                 !disabledInput,
