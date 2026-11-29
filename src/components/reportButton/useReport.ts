@@ -1,20 +1,56 @@
 import { useState, useCallback, useEffect } from "react";
 import useFetch from "@/hooks/useFetch";
+import {
+  buildReportParams,
+  reportFormErrors,
+  reportModeFor,
+  reportPhotosRejected,
+  reportSuccessKey,
+  type ItemReportContext,
+} from "@/utils/reportItem";
+
+type ReportResponse = { kind?: string; merged?: boolean } | null;
 
 const useReport = (id: number | string | null = null) => {
   const [showModal, setShowModal] = useState(false);
+  const [contextPending, setContextPending] = useState(false);
+  const [context, setContext] = useState<ItemReportContext | null>(null);
+  const [images, setImages] = useState("");
+  const [photosTried, setPhotosTried] = useState(false);
+
+  const afterContextLoad = useCallback((data: ItemReportContext | null) => {
+    setContext(data);
+    setContextPending(false);
+  }, []);
+  const afterContextError = useCallback(() => {
+    setContext(null);
+    setContextPending(false);
+  }, []);
+
+  const [getContext] = useFetch({
+    endpoint: "GET_ITEM_REPORT_CONTEXT",
+    afterLoad: afterContextLoad,
+    afterError: afterContextError,
+  });
 
   const onOpen = useCallback(() => {
+    setImages("");
+    setPhotosTried(false);
+    setContext(null);
     setShowModal(true);
-  }, []);
+    if (id) {
+      setContextPending(true);
+      getContext({ params: { item: id } });
+    }
+  }, [getContext, id]);
   const onClose = useCallback(() => {
     setShowModal(false);
   }, []);
 
-  /*****************************/
+  const mode = reportModeFor({ loading: contextPending, context });
+
   const [showSuccess, setShowSuccess] = useState(false);
-  // The backend added the text to an open report of this copy instead of
-  // creating a new one (POST reports/ answers `merged: true`).
+  const [successKey, setSuccessKey] = useState("reportItem.success");
   const [merged, setMerged] = useState(false);
 
   useEffect(() => {
@@ -33,13 +69,12 @@ const useReport = (id: number | string | null = null) => {
     };
   }, [showSuccess, merged]);
 
-  const afterLoad = useCallback((data: { merged?: boolean } | null) => {
+  const afterLoad = useCallback((data: ReportResponse) => {
     setMerged(Boolean(data?.merged));
+    setSuccessKey(reportSuccessKey(data?.kind, data?.merged));
     setShowSuccess(true);
   }, []);
 
-  // No afterError: a failed POST must not show the success message.
-  // useFetch exposes the API error, which the modal renders instead.
   const [createReport, , loading, error] = useFetch({
     endpoint: "POST_REPORT",
     method: "POST",
@@ -48,13 +83,15 @@ const useReport = (id: number | string | null = null) => {
 
   const onSubmit = useCallback(
     (data: Record<string, unknown>) => {
-      const params = {
-        ...data,
-        item: id,
-      };
-      createReport({ params });
+      const comment = String(data.comment ?? "");
+      const errors = reportFormErrors(mode, comment, images);
+      if (errors.images) {
+        setPhotosTried(true);
+        return;
+      }
+      createReport({ params: buildReportParams({ comment, itemId: id, mode, images }) });
     },
-    [createReport, id]
+    [createReport, id, mode, images]
   );
 
   return {
@@ -67,8 +104,14 @@ const useReport = (id: number | string | null = null) => {
     onSubmit,
     loading,
     showSuccess,
+    successKey,
     merged,
     error,
+    mode,
+    images,
+    setImages,
+    photosError: photosTried ? reportFormErrors(mode, "x", images).images : undefined,
+    photosRejected: reportPhotosRejected(error),
   };
 };
 

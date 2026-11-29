@@ -238,6 +238,7 @@ const endpoints = {
 
   // REPORT
   POST_REPORT: "api/reports/",
+  GET_ITEM_REPORT_CONTEXT: "api/reports/item-context/", // ?item=<id>
   ADMIN_GET_REPORTS: "api/reports/",
   ADMIN_GET_REPORT: "api/reports/$[1]/",
   ADMIN_RESOLVE_REPORT: "api/reports/$[1]/resolve/",
