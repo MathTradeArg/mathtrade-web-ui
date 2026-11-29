@@ -2,9 +2,6 @@
 //
 // `net` is the sum of every member's net (refunds are negative rows). Donors
 // stay refund-due in `net` but their money stays with the organization:
-//   incoming = net + refunds due + donated + applied   (what lands on the accounts)
-//   balance  = incoming - refunds due - applied        (= net + donated, as the BE sends)
-// `applied` is the registration credit used to pay remitos: it is not refunded.
 import { negateAmount, subtractAmounts } from "../../../../utils/money.ts";
 
 type FooterInput = {
