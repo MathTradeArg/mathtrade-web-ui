@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as XLSXNs from "xlsx";
-import { MONEY_FORMAT } from "../shipping/missingReceiptsExcel.ts";
+import { MONEY_FORMAT } from "./approvals/missingReceiptsExcel.ts";
 import {
   buildMovementsRows,
   movementsFileName,

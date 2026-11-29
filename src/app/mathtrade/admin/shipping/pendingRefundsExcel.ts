@@ -2,7 +2,7 @@
 // rows of `payments/refunds/?status=pending` and `?status=missing` -> cells.
 // The text/money guards are the ones of the missing-receipts Excel.
 import * as XLSX from "xlsx";
-import { moneyCell, textCell, type ExcelCell } from "./missingReceiptsExcel.ts";
+import { moneyCell, textCell, type ExcelCell } from "../accounting/approvals/missingReceiptsExcel.ts";
 import type { RefundListRow } from "./types";
 
 export type PendingRefundsLabels = {

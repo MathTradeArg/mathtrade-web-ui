@@ -1,8 +1,8 @@
 // Excel of the participants who have not uploaded a receipt yet (admin Pagos
 // tab). Pure logic: rows from `payment-receipts/?status=missing` -> cells.
 import * as XLSX from "xlsx";
-import { parseCents } from "../../../../utils/money.ts";
-import type { PaymentReceiptMissingRow } from "./types";
+import { parseCents } from "../../../../../utils/money.ts";
+import type { PaymentReceiptMissingRow } from "../../shipping/types";
 
 export type ExcelCell =
   { t: "s"; v: string } | { t: "n"; v: number; z: string };

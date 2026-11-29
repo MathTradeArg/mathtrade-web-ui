@@ -134,7 +134,7 @@ test("file name: edition slug and local date", () => {
 test("i18n keys used by the panels exist", () => {
   const es: Record<string, string> = JSON.parse(
     readFileSync(
-      new URL("../../../../i18n/languages/es_AR.json", import.meta.url),
+      new URL("../../../../../i18n/languages/es_AR.json", import.meta.url),
       "utf8",
     ),
   );

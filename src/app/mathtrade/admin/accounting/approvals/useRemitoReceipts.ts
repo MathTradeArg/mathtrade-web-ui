@@ -1,17 +1,25 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import useFetch from "@/hooks/useFetch";
-import { useStore } from "@/store";
 import { openAuthenticatedFile } from "@/hooks/useFetch/utils";
-import type { RemitoReceiptRow } from "./types";
+import type { Remito, RemitoReceiptRow } from "../../shipping/types";
 
-const useRemitoReceipts = (onChanged: () => void) => {
-  const mathtradeId = useStore((state) => state.data?.mathtrade?.id) ?? null;
+const useRemitoReceipts = (mathtradeId: number | null, onChanged: () => void) => {
   const [status, setStatus] = useState("pending");
   const [remito, setRemito] = useState("");
   const [rejecting, setRejecting] = useState<RemitoReceiptRow | null>(null);
 
   const urlParams = useMemo(() => [mathtradeId ?? 0], [mathtradeId]);
+
+  const [loadRemitos, remitos] = useFetch({
+    endpoint: "GET_REMITOS",
+    mathtradeId,
+    initialState: [],
+  });
+
+  useEffect(() => {
+    if (mathtradeId) loadRemitos();
+  }, [mathtradeId, loadRemitos]);
 
   const [loadReceipts, receipts, loading, errorList] = useFetch({
     endpoint: "GET_REMITO_RECEIPTS",
@@ -83,6 +91,7 @@ const useRemitoReceipts = (onChanged: () => void) => {
     setStatus,
     remito,
     setRemito,
+    remitos: (remitos || []) as Remito[],
     receipts: (receipts || []) as RemitoReceiptRow[],
     loading: loading || approving || rejectingLoading || undoing,
     error: errorList || errorApprove || errorReject || errorUndo,

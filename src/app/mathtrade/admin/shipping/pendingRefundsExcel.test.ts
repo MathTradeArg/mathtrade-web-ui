@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as XLSXNs from "xlsx";
-import { MONEY_FORMAT } from "./missingReceiptsExcel.ts";
+import { MONEY_FORMAT } from "../accounting/approvals/missingReceiptsExcel.ts";
 import {
   dueRefundRows,
   listRows,

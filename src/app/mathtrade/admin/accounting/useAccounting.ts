@@ -33,10 +33,11 @@ const useAccounting = () => {
   }, [mathtradeId, load]);
 
   return {
-    mathtrades: mathtrades as { id: number; name: string }[],
+    mathtrades: mathtrades as { id: number; name: string; contribution_amount?: string | null }[],
     mathtradeId,
     setMathtradeId,
     summary: summary as AccountingSummaryData | null,
+    reload: load,
     loading,
     error,
   };

@@ -1,5 +1,5 @@
 import * as XLSX from "xlsx";
-import { moneyCell, textCell, type ExcelCell } from "../shipping/missingReceiptsExcel.ts";
+import { moneyCell, textCell, type ExcelCell } from "./approvals/missingReceiptsExcel.ts";
 import { centsToAmount, parseCents } from "../../../../utils/money.ts";
 import type { Movement, MovementKind, MovementSource } from "./types.ts";
 

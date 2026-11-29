@@ -8,7 +8,7 @@ import I18N, { getI18Ntext } from "@/i18n";
 import { formatAmount } from "@/utils/money";
 import { AdminUserName } from "@/components/adminUserModal";
 import useRemitoReceipts from "./useRemitoReceipts";
-import type { Remito, RemitoReceiptRow } from "./types";
+import type { RemitoReceiptRow } from "../../shipping/types";
 
 const fullName = (row: { first_name: string; last_name: string }) =>
   `${row.first_name} ${row.last_name}`.trim();
@@ -87,10 +87,10 @@ const RejectModal = ({
 };
 
 const RemitoReceiptsPanel = ({
-  remitos,
+  mathtradeId,
   onChanged,
 }: {
-  remitos: Remito[];
+  mathtradeId: number | null;
   onChanged: () => void;
 }) => {
   const {
@@ -98,6 +98,7 @@ const RemitoReceiptsPanel = ({
     setStatus,
     remito,
     setRemito,
+    remitos,
     receipts,
     loading,
     error,
@@ -107,14 +108,11 @@ const RemitoReceiptsPanel = ({
     rejecting,
     setRejecting,
     viewReceipt,
-  } = useRemitoReceipts(onChanged);
+  } = useRemitoReceipts(mathtradeId, onChanged);
   const [undoing, setUndoing] = useState<RemitoReceiptRow | null>(null);
 
   return (
-    <div className="min-w-0 mt-8">
-      <h3 className="text-card-title mb-1">
-        <I18N id="adminRemitos.receipts.title" />
-      </h3>
+    <div className="min-w-0">
       <p className="text-sm text-gray-600 mb-4">
         <I18N id="adminRemitos.receipts.help" />
       </p>

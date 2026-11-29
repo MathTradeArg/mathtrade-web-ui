@@ -146,11 +146,6 @@ export const PRIVATE_ROUTES = {
     path: privateRoot + "/admin",
     enabled: "onlyForAdmin",
   },
-  ADMIN_CONTRIBUTIONS: {
-    title: "adminContributions",
-    path: privateRoot + "/admin/contributions",
-    enabled: "onlyForAdmin",
-  },
   ADMIN_SELF_EXCLUDED: {
     title: "adminSelfExcluded",
     path: privateRoot + "/admin/self-excluded",

@@ -1,4 +1,6 @@
 "use client";
+import { useMemo, useState } from "react";
+import clsx from "clsx";
 import PageHeader from "@/components/pageHeader";
 import SectionCommon from "@/components/sections/common";
 import ErrorAlert from "@/components/errorAlert";
@@ -8,13 +10,26 @@ import { PRIVATE_ROUTES } from "@/config/routes";
 import useAccounting from "./useAccounting";
 import AccountingSummary from "./AccountingSummary";
 import MovementsTable from "./MovementsTable";
+import Approvals from "./approvals/Approvals";
+import { IMPLEMENTED_ACCOUNTING_SECTIONS, type AccountingSection } from "./sections";
 
 const selectClass =
   "border border-line rounded-md p-2 text-sm bg-white w-full sm:w-auto max-w-full min-w-0";
 
 const AccountingPage = () => {
-  const { mathtrades, mathtradeId, setMathtradeId, summary, loading, error } = useAccounting();
-  const mathtradeName = mathtrades.find((mt) => mt.id === mathtradeId)?.name;
+  const { mathtrades, mathtradeId, setMathtradeId, summary, reload, loading, error } =
+    useAccounting();
+  const [section, setSection] = useState<AccountingSection>("summary");
+  const mathtrade = mathtrades.find((mt) => mt.id === mathtradeId);
+  const reviewAccounts = useMemo(
+    () =>
+      (summary?.by_account ?? []).map((account) => ({
+        id: account.account_id,
+        holder_name: account.holder_name,
+        alias: account.alias,
+      })),
+    [summary]
+  );
 
   return (
     <>
@@ -40,13 +55,40 @@ const AccountingPage = () => {
             </select>
           </div>
           <ErrorAlert error={error} />
-          {summary ? <AccountingSummary summary={summary} /> : null}
-          {summary ? (
+          <div role="tablist" className="flex flex-wrap gap-2 mb-5 border-b border-line">
+            {IMPLEMENTED_ACCOUNTING_SECTIONS.map((id) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={section === id}
+                onClick={() => setSection(id)}
+                className={clsx("px-3 py-2 text-sm -mb-px border-b-2", {
+                  "border-brand font-semibold text-ink": section === id,
+                  "border-transparent text-gray-600 hover:text-ink": section !== id,
+                })}
+              >
+                <I18N id={`adminAccounting.section.${id}`} />
+              </button>
+            ))}
+          </div>
+          {summary && section === "summary" ? <AccountingSummary summary={summary} /> : null}
+          {summary && section === "movements" ? (
             <MovementsTable
               key={mathtradeId}
               mathtradeId={mathtradeId}
-              mathtradeName={mathtradeName}
+              mathtradeName={mathtrade?.name}
               accounts={summary.by_account}
+            />
+          ) : null}
+          {summary && section === "approvals" ? (
+            <Approvals
+              key={mathtradeId}
+              mathtradeId={mathtradeId}
+              mathtradeName={mathtrade?.name}
+              mathtradeContributionAmount={mathtrade?.contribution_amount}
+              accounts={reviewAccounts}
+              onChanged={reload}
             />
           ) : null}
         </div>

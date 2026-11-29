@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import useFetch from "@/hooks/useFetch";
-import { useStore } from "@/store";
 import { openAuthenticatedFile } from "@/hooks/useFetch/utils";
 
 type AccountRef = { id: number; holder_name: string; alias: string };
@@ -45,35 +44,13 @@ export type ReviewRow = ContributionRow | MissingRow;
 // previous list is still shown until the new one loads.
 export const isMissingRow = (row: ReviewRow): row is MissingRow => !("id" in row);
 
-const useContributionsReview = () => {
-  const activeMathtrade = useStore((state) => state.data?.mathtrade);
-  const [mathtradeId, setMathtradeId] = useState<number | null>(
-    activeMathtrade?.id ?? null
-  );
+const useContributionsReview = (mathtradeId: number | null, onChanged: () => void) => {
   const [status, setStatus] = useState("pending");
   const [account, setAccount] = useState("");
   const [rejecting, setRejecting] = useState<ContributionRow | null>(null);
 
-  const [, mathtrades] = useFetch({
-    endpoint: "GET_MATHTRADES",
-    initialState: [],
-    autoLoad: true,
-  });
-
-  useEffect(() => {
-    if (mathtradeId === null && mathtrades?.length) {
-      setMathtradeId(mathtrades[0].id);
-    }
-  }, [mathtradeId, mathtrades]);
-
   // Stable references: useFetch refetches whenever urlParams changes identity.
   const urlParams = useMemo(() => [mathtradeId ?? 0], [mathtradeId]);
-
-  const [loadAccounts, accounts] = useFetch({
-    endpoint: "GET_CONTRIBUTION_ACCOUNTS",
-    urlParams,
-    initialState: [],
-  });
 
   const [loadContributions, contributions, loading, errorList] = useFetch({
     endpoint: "GET_CONTRIBUTIONS",
@@ -90,17 +67,19 @@ const useContributionsReview = () => {
   }, [mathtradeId, status, account, loadContributions]);
 
   useEffect(() => {
-    if (mathtradeId) loadAccounts();
-  }, [mathtradeId, loadAccounts]);
-
-  useEffect(() => {
     reload();
   }, [reload]);
 
   const afterReview = useCallback(() => {
     setRejecting(null);
     reload();
-  }, [reload]);
+    onChanged();
+  }, [reload, onChanged]);
+
+  const afterManual = useCallback(() => {
+    reload();
+    onChanged();
+  }, [reload, onChanged]);
 
   const [approveApi, , approving, errorApprove] = useFetch({
     endpoint: "POST_CONTRIBUTION_APPROVE",
@@ -120,14 +99,14 @@ const useContributionsReview = () => {
     endpoint: "POST_CONTRIBUTION_APPROVE_MANUAL",
     method: "POST",
     urlParams,
-    afterLoad: reload,
+    afterLoad: afterManual,
   });
 
   const [undoManualApi, , undoingManual, errorUndoManual] = useFetch({
     endpoint: "POST_CONTRIBUTION_UNDO_MANUAL",
     method: "POST",
     urlParams,
-    afterLoad: reload,
+    afterLoad: afterManual,
   });
 
   // Callers confirm first (ConfirmModal): these send right away.
@@ -163,14 +142,10 @@ const useContributionsReview = () => {
   );
 
   return {
-    mathtrades: mathtrades || [],
-    mathtradeId,
-    setMathtradeId,
     status,
     setStatus,
     account,
     setAccount,
-    accounts: accounts || [],
     contributions: (contributions || []) as ReviewRow[],
     loading:
       loading || approving || rejectingLoading || approvingManual || undoingManual,
