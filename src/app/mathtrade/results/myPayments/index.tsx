@@ -7,7 +7,12 @@ import { amountSign, formatAmount, negateAmount, parseCents } from "@/utils/mone
 import ReceiptSection from "./ReceiptSection";
 import RefundSection from "./RefundSection";
 import RemitoSection from "./RemitoSection";
-import { isOrganizationCostsSettled, paymentOutcome, refundAmount } from "./paymentOutcome";
+import {
+  isOrganizationCostsSettled,
+  paymentOutcome,
+  refundLeft as computeRefundLeft,
+  showsRefundSection,
+} from "./paymentOutcome";
 import type { MyPayments as MyPaymentsData } from "./types";
 
 const COLLAPSE_OVER = 10;
@@ -48,7 +53,14 @@ const MyPayments = ({
   const remitos = Array.isArray(data.remitos) ? data.remitos : [];
   const hasRemitos = remitos.length > 0;
 
-  if (games_count === 0 && !hasCredit) {
+  const remitoCreditApplied = remitos.reduce(
+    (total, remito) => total + (parseCents(remito.credit_applied) ?? 0),
+    0,
+  );
+  const refundVisible = showsRefundSection(net_amount, refund);
+  const refundLeft = computeRefundLeft(net_amount, refund, remitoCreditApplied);
+
+  if (games_count === 0 && !hasCredit && !refundVisible) {
     if (hasRemitos) {
       return (
         <div className="md:px-7 px-3 py-7 flex flex-col gap-6">
@@ -69,11 +81,6 @@ const MyPayments = ({
   const hasShipping = Number(shipping_amount) > 0;
   const collapsible = breakdown.length > COLLAPSE_OVER;
   const settled = isOrganizationCostsSettled(net_amount, receipt, refund);
-  const remitoCreditApplied = remitos.reduce(
-    (total, remito) => total + (parseCents(remito.credit_applied) ?? 0),
-    0,
-  );
-  const refundLeft = refund?.amount ?? (remitoCreditApplied > 0 ? "0.00" : refundAmount(net_amount));
   const open = costsOpen ?? !settled;
 
   return (
@@ -178,10 +185,10 @@ const MyPayments = ({
             ) : null}
           </section>
 
-          {outcome === "refund" && refund ? (
+          {refundVisible && refund ? (
             <RefundSection
               refund={refund}
-              amount={refundAmount(net_amount)}
+              amount={refundLeft}
               onChanged={onChanged}
               readOnly={readOnly}
             />

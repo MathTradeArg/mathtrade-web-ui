@@ -5,6 +5,8 @@ import {
   isOrganizationCostsSettled,
   paymentOutcome,
   refundAmount,
+  refundLeft,
+  showsRefundSection,
 } from "./paymentOutcome.ts";
 
 const base = {
@@ -65,4 +67,29 @@ test("settled: a zero balance is always settled", () => {
 test("settled: a refund fully used to pay remitos leaves nothing to load", () => {
   assert.equal(isOrganizationCostsSettled("-50.00", null, null), true);
   assert.equal(isOrganizationCostsSettled("-50.00", null, undefined), true);
+});
+
+test("refund section: shown with a refund outcome and a refund state, even with no games", () => {
+  assert.equal(showsRefundSection("-900.00", { status: "missing" }), true);
+  assert.equal(showsRefundSection("-750.00", { status: "submitted" }), true);
+});
+
+test("refund section: shown for submitted, refunded and donated states whatever the net", () => {
+  for (const status of ["submitted", "refunded", "donated"] as const) {
+    assert.equal(showsRefundSection("0.00", { status }), true, status);
+  }
+});
+
+test("refund section: hidden with no refund state or nothing owed yet to load", () => {
+  assert.equal(showsRefundSection("-900.00", null), false);
+  assert.equal(showsRefundSection("-900.00", undefined), false);
+  assert.equal(showsRefundSection("0.00", { status: "missing" }), false);
+  assert.equal(showsRefundSection("100.00", { status: "missing" }), false);
+});
+
+test("refund left: the refund amount after remito credit wins over the gross credit", () => {
+  assert.equal(refundLeft("-900.00", { amount: "750.00" }, 15000), "750.00");
+  assert.equal(refundLeft("-900.00", null, 15000), "0.00");
+  assert.equal(refundLeft("-900.00", null, 0), "900.00");
+  assert.equal(refundLeft("-900.00", { amount: null }, 0), "900.00");
 });
