@@ -135,6 +135,8 @@ export type PaymentsMemberRow = {
   credit_amount: string;
   net_amount: string;
   refund_status: "missing" | "submitted" | "refunded" | "donated" | null;
+  // Refund left after the credit applied to remitos; null when net >= 0, absent in old bodies.
+  refund_amount?: string | null;
   // null when the member has nothing to transfer (net <= 0).
   receipt_status: "missing" | "pending" | "approved" | "rejected" | null;
 };
