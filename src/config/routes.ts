@@ -166,6 +166,11 @@ export const PRIVATE_ROUTES = {
     path: privateRoot + "/admin/reports",
     enabled: "onlyForAdmin",
   },
+  ADMIN_ACCOUNTING: {
+    title: "adminAccounting",
+    path: privateRoot + "/admin/accounting",
+    enabled: "onlyForAdmin",
+  },
   ADMIN_USERS: {
     title: "adminUsers",
     path: privateRoot + "/admin/users",

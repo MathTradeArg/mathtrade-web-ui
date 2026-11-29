@@ -20,6 +20,7 @@ const ADMIN_LINKS = [
   { path: PRIVATE_ROUTES.ADMIN_SELF_EXCLUDED.path, label: "adminSelfExcluded.link" },
   { path: PRIVATE_ROUTES.ADMIN_SHIPPING.path, label: "adminShipping.link" },
   { path: PRIVATE_ROUTES.ADMIN_REPORTS.path, label: "adminReports.link" },
+  { path: PRIVATE_ROUTES.ADMIN_ACCOUNTING.path, label: "adminAccounting.link" },
 ];
 
 const AdminPanelPage = () => {

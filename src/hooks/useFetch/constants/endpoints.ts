@@ -159,6 +159,7 @@ const endpoints = {
   POST_SHIPPING_LABELS_PUBLISH: "api/mathtrades/$[mathtradeId]/shipping-routes/publish/",
   DELETE_SHIPPING_LABELS_PUBLISH: "api/mathtrades/$[mathtradeId]/shipping-routes/publish/",
   GET_MY_SHIPPING_LABELS: "api/mathtrades/$[mathtradeId]/shipping-labels/mine/",
+  GET_ACCOUNTING: "api/mathtrades/$[1]/accounting/",
   GET_PAYMENTS_ADMIN: "api/mathtrades/$[mathtradeId]/payments/",
   PATCH_PAYMENTS_ADMIN: "api/mathtrades/$[mathtradeId]/payments/",
   POST_PAYMENTS_RECOMPUTE: "api/mathtrades/$[mathtradeId]/payments/recompute/",
