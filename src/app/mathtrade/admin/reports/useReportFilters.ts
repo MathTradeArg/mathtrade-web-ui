@@ -3,7 +3,7 @@ import { normalizeString } from "@/utils/text";
 import { formatTradeCode } from "@/utils/tradeCode";
 import { isInternal, type Person, type ReportRow } from "./reportTypes";
 
-// The reports list isn't paginated (`GET reports/?event=1` returns the whole
+// The reports list isn't paginated (`GET reports/?edition=active` returns the whole
 // edition), so every filter, the search and the counts run client-side.
 
 export type Status = "open" | "resolved" | "all";
