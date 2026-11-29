@@ -91,6 +91,7 @@ const AccountingPage = () => {
               mathtradeName={mathtrade?.name}
               mathtradeContributionAmount={mathtrade?.contribution_amount}
               accounts={reviewAccounts}
+              receiptCounts={summary.receipt_counts}
               onChanged={reload}
             />
           ) : null}

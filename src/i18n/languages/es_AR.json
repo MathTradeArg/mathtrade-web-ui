@@ -1766,6 +1766,8 @@
   "adminAccounting.section.manual": "Movimientos manuales",
   "adminAccounting.section.accounts": "Cuentas",
   "adminAccounting.approvals.contributions": "Aportes de inscripción",
+  "adminAccounting.approvals.contributions.summary": "$$$ pendientes · $$$ aprobados · $$$ rechazados · $$$ sin comprobante",
+  "adminAccounting.approvals.remitos.summary": "$$$ pendientes · $$$ aprobados · $$$ rechazados",
   "adminAccounting.income.title": "Ingresos",
   "adminAccounting.income.contributions": "Aportes de inscripción",
   "adminAccounting.income.payments": "Mis pagos",

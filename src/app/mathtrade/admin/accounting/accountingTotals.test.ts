@@ -16,6 +16,10 @@ const summary: AccountingSummaryData = {
   pending_refunds: none,
   active_donations: none,
   pending_approval: { contributions: none, payments: none, remitos: none },
+  receipt_counts: {
+    contributions: { pending: 0, approved: 0, rejected: 0, missing: 0 },
+    remitos: { pending: 0, approved: 0, rejected: 0 },
+  },
 };
 
 test("totals are exact integer cents", () => {

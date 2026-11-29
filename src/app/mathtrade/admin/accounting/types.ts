@@ -10,6 +10,11 @@ export type AccountBreakdown = {
   balance: string;
 };
 
+export type ReceiptCounts = {
+  contributions: { pending: number; approved: number; rejected: number; missing: number };
+  remitos: { pending: number; approved: number; rejected: number };
+};
+
 export type AccountingSummaryData = {
   income: { contributions: string; payments: string; remitos: string; manual: string; total: string };
   expenses: { refunds: string; manual: string; total: string };
@@ -18,6 +23,7 @@ export type AccountingSummaryData = {
   pending_refunds: CountTotal;
   active_donations: CountTotal;
   pending_approval: { contributions: CountTotal; payments: CountTotal; remitos: CountTotal };
+  receipt_counts: ReceiptCounts;
 };
 
 export type MovementKind = "income" | "expense";

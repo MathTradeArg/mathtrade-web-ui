@@ -9,6 +9,8 @@ export const ACCOUNTING_I18N_KEYS = [
   "adminAccounting.section.manual",
   "adminAccounting.section.accounts",
   "adminAccounting.approvals.contributions",
+  "adminAccounting.approvals.contributions.summary",
+  "adminAccounting.approvals.remitos.summary",
   "adminAccounting.income.title",
   "adminAccounting.income.contributions",
   "adminAccounting.income.payments",
