@@ -7,6 +7,8 @@ import { PRIVATE_ROUTES } from "@/config/routes";
 import { formatDateString } from "@/utils/dateUtils";
 import { hasProvisional, nextProvisional } from "@/utils/provisionalDates";
 import { isEventLock, withEventLocks } from "@/config/eventMode";
+import { MyPaymentsContext } from "@/context/myPayments";
+import { hasPaymentsTab } from "@/app/mathtrade/results/myPayments/paymentOutcome";
 
 export const COLLAPSE_KEY = "sidebar_mainNav_collapsed";
 const DEFAULT_KEYS = ["MY_COLLECTION", "FAVORITES", "STATS"];
@@ -19,8 +21,11 @@ const MEMBERSHIP_GATED_KEYS = [
   "WANTS",
   "PROVISIONAL_RESULTS",
   "RESULTS",
+  "MY_PAYMENTS",
   "MY_REPORTS",
 ];
+
+const HIDDEN_WHEN_ABSENT_KEYS = ["PROVISIONAL_RESULTS"];
 
 export type LockedInfo = {
   daysLeft: number;
@@ -41,6 +46,7 @@ const EVENT_ORDER = [
   "WANTS",
   "PROVISIONAL_RESULTS",
   "RESULTS",
+  "MY_PAYMENTS",
   "MY_REPORTS",
   "SIGN_TO_MATHTRADE",
 ];
@@ -71,6 +77,8 @@ const useSidebarNav = () => {
     (state) => state.data
   );
   const isAdmin = Boolean(user?.math_admin);
+  const { payments } = useContext(MyPaymentsContext);
+  const showMyPayments = hasPaymentsTab(payments);
   const pathname = usePathname();
 
   const options = useOptions((state) => state.options);
@@ -85,11 +93,12 @@ const useSidebarNav = () => {
       // locked (see lockedInfo) instead of being hidden outright, so people
       // can see what's coming and when it opens.
       const nav = PRIMARY_NAV
-        // An edition without provisional results has no page for them.
         .filter(
           (entry) =>
-            entry.key !== "PROVISIONAL_RESULTS" || hasProvisional(mathtrade)
+            entry.key !== "PROVISIONAL_RESULTS" ||
+            (hasProvisional(mathtrade) && !canI.results)
         )
+        .filter((entry) => entry.key !== "MY_PAYMENTS" || showMyPayments)
         .map((entry) => {
           if (entry.key === "MY_DATA" && !membership) {
             return { ...entry, titleI18nKey: "menu.myData.signup" };
@@ -104,7 +113,7 @@ const useSidebarNav = () => {
         : DEFAULT_KEYS;
     const base = PRIMARY_NAV.filter((entry) => visibleKeys.includes(entry.key));
     return withHome(base);
-  }, [mathtrade, membership, mathtrade_history]);
+  }, [mathtrade, membership, mathtrade_history, canI.results, showMyPayments]);
 
   const baseLockedInfo: Record<string, LockedInfo> = useMemo(() => {
     const locked: Record<string, LockedInfo> = {};
@@ -259,12 +268,16 @@ const useSidebarNav = () => {
 };
 
 export const useRedirectIfNavLocked = (key: string) => {
-  const { lockedInfo, isAdmin } = useSidebarNav();
+  const { lockedInfo, isAdmin, items } = useSidebarNav();
   const router = useRouter();
   // The event-mode lock is not a redirect: the layout's route guard shows the
   // locked screen for it (sending the user to Home would hide why).
   const lock = lockedInfo[key];
-  const locked = Boolean(lock) && !isEventLock(lock) && !isAdmin;
+  const hidden =
+    HIDDEN_WHEN_ABSENT_KEYS.includes(key) &&
+    !items.some((entry) => entry.key === key);
+  const locked =
+    (hidden || (Boolean(lock) && !isEventLock(lock))) && !isAdmin;
 
   useEffect(() => {
     if (locked) {

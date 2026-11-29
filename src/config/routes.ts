@@ -85,6 +85,11 @@ export const PRIVATE_ROUTES = {
     path: privateRoot + "/results",
     enabled: "onlyForMembers",
   },
+  MY_PAYMENTS: {
+    title: "myPayments",
+    path: privateRoot + "/my-payments",
+    enabled: "onlyForMembers",
+  },
   MY_REPORTS: {
     title: "myReports",
     path: privateRoot + "/my-reports",

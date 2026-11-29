@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   hasPaymentsTab,
+  hasPendingPaymentAction,
   isOrganizationCostsSettled,
   paymentOutcome,
   refundAmount,
@@ -92,4 +93,50 @@ test("refund left: the refund amount after remito credit wins over the gross cre
   assert.equal(refundLeft("-900.00", null, 15000), "0.00");
   assert.equal(refundLeft("-900.00", null, 0), "900.00");
   assert.equal(refundLeft("-900.00", { amount: null }, 0), "900.00");
+});
+
+const published = (overrides: Record<string, unknown>) =>
+  ({
+    ...base,
+    games_count: 2,
+    total_to_transfer: "100.00",
+    net_amount: "100.00",
+    receipt: { status: "missing" },
+    ...overrides,
+  }) as any;
+
+test("pending action: nothing when unpublished or without a payments tab", () => {
+  assert.equal(hasPendingPaymentAction(null), false);
+  assert.equal(hasPendingPaymentAction({ published: false }), false);
+  assert.equal(hasPendingPaymentAction(base), false);
+});
+
+test("pending action: a transfer is pending until the receipt is approved", () => {
+  assert.equal(hasPendingPaymentAction(published({})), true);
+  assert.equal(hasPendingPaymentAction(published({ receipt: { status: "pending" } })), true);
+  assert.equal(hasPendingPaymentAction(published({ receipt: { status: "rejected" } })), true);
+  assert.equal(hasPendingPaymentAction(published({ receipt: { status: "approved" } })), false);
+});
+
+test("pending action: a refund is pending until the data is submitted", () => {
+  const refundBody = { net_amount: "-50.00", refund: { status: "missing" } };
+  assert.equal(hasPendingPaymentAction(published(refundBody)), true);
+  for (const status of ["submitted", "refunded", "donated"] as const) {
+    assert.equal(
+      hasPendingPaymentAction(published({ ...refundBody, refund: { status } })),
+      false,
+      status,
+    );
+  }
+});
+
+test("pending action: a zero balance is settled and old bodies fall back to the gross", () => {
+  assert.equal(hasPendingPaymentAction(published({ net_amount: "0.00" })), false);
+  assert.equal(hasPendingPaymentAction(published({ net_amount: undefined })), true);
+  assert.equal(
+    hasPendingPaymentAction(
+      published({ net_amount: undefined, receipt: { status: "approved" } }),
+    ),
+    false,
+  );
 });

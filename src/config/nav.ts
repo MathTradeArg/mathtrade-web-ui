@@ -66,6 +66,12 @@ export const PRIMARY_NAV: NavEntry[] = [
     mobilePrimary: true,
   },
   {
+    key: "MY_PAYMENTS",
+    path: PRIVATE_ROUTES.MY_PAYMENTS.path,
+    titleI18nKey: `menu.${PRIVATE_ROUTES.MY_PAYMENTS.title}`,
+    icon: "money",
+  },
+  {
     key: "MY_REPORTS",
     path: PRIVATE_ROUTES.MY_REPORTS.path,
     titleI18nKey: `menu.${PRIVATE_ROUTES.MY_REPORTS.title}`,
