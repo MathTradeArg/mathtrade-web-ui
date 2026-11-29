@@ -114,6 +114,7 @@ const useRemitos = () => {
     remove,
     showDetail,
     viewFile,
+    reload,
   };
 };
 

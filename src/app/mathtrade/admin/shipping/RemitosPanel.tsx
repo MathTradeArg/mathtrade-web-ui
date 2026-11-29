@@ -3,11 +3,17 @@ import { useMemo, useRef, useState } from "react";
 import Button from "@/components/button";
 import ConfirmModal from "@/components/confirmModal";
 import ErrorAlert from "@/components/errorAlert";
-import I18N from "@/i18n";
+import I18N, { getI18Ntext } from "@/i18n";
 import { formatAmount } from "@/utils/money";
 import { RECEIPT_ACCEPT, receiptClientError } from "@/utils/receiptFile";
 import useRemitos from "./useRemitos";
-import type { EligibleBox, Remito, RemitoDetail } from "./types";
+import RemitoReceiptsPanel from "./RemitoReceiptsPanel";
+import type {
+  EligibleBox,
+  Remito,
+  RemitoCollection,
+  RemitoDetail,
+} from "./types";
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleString("es-AR", {
@@ -31,6 +37,31 @@ const groupByDestination = (boxes: EligibleBox[]) => {
   return Array.from(groups.values());
 };
 
+const collectionLine = (bucket: RemitoCollection["approved"]) =>
+  getI18Ntext("adminRemitos.collection.line", [
+    formatAmount(bucket.amount),
+    bucket.count,
+  ]);
+
+const CollectionSummary = ({
+  collection,
+}: {
+  collection: RemitoCollection;
+}) => (
+  <p className="text-sm mb-2">
+    <I18N
+      id="adminRemitos.collection.summary"
+      values={[
+        collectionLine(collection.approved),
+        collectionLine(collection.pending),
+        collectionLine(collection.rejected),
+        collectionLine(collection.missing),
+        formatAmount(collection.expected),
+      ]}
+    />
+  </p>
+);
+
 const SharesTable = ({ detail }: { detail: RemitoDetail }) =>
   detail.shares.length === 0 ? (
     <p className="text-sm text-gray-500">
@@ -53,8 +84,11 @@ const SharesTable = ({ detail }: { detail: RemitoDetail }) =>
             <th className="pr-3 py-1">
               <I18N id="adminRemitos.shares.amount" />
             </th>
-            <th className="py-1">
+            <th className="pr-3 py-1">
               <I18N id="adminRemitos.shares.account" />
+            </th>
+            <th className="py-1">
+              <I18N id="adminRemitos.shares.receipt" />
             </th>
           </tr>
         </thead>
@@ -65,12 +99,17 @@ const SharesTable = ({ detail }: { detail: RemitoDetail }) =>
               <td className="pr-3 py-1">{share.location}</td>
               <td className="pr-3 py-1">{share.units}</td>
               <td className="pr-3 py-1">{formatAmount(share.amount)}</td>
-              <td className="py-1 break-words">
+              <td className="pr-3 py-1 break-words">
                 {share.account ? (
                   `${share.account.holder_name} (${share.account.alias})`
                 ) : (
                   <I18N id="adminRemitos.shares.noAccount" />
                 )}
+              </td>
+              <td className="py-1">
+                <I18N
+                  id={`adminRemitos.receipts.status.${share.receipt_status}`}
+                />
               </td>
             </tr>
           ))}
@@ -93,6 +132,7 @@ const RemitosPanel = () => {
     remove,
     showDetail,
     viewFile,
+    reload,
   } = useRemitos();
   const [editing, setEditing] = useState<Remito | null>(null);
   const [totalAmount, setTotalAmount] = useState("");
@@ -159,6 +199,14 @@ const RemitosPanel = () => {
     boxIds.length > 0 &&
     (editing ? true : Boolean(file)) &&
     !localError;
+
+  const refreshAfterReview = () => {
+    reload();
+    if (expanded !== null) {
+      const open = remitos.find((r) => r.id === expanded);
+      if (open) showDetail(open);
+    }
+  };
 
   const toggleDetail = (remito: Remito) => {
     if (expanded === remito.id) {
@@ -301,6 +349,7 @@ const RemitosPanel = () => {
               ]}
             />
           </p>
+          <CollectionSummary collection={remito.collection} />
           <p className="text-xs text-gray-500 mb-2">
             <I18N
               id="adminRemitos.list.createdAt"
@@ -360,8 +409,12 @@ const RemitosPanel = () => {
         }}
         title="adminRemitos.delete.title"
         description="adminRemitos.delete.text"
-        descriptionValues={[deleting ? formatAmount(deleting.total_amount) : ""]}
+        descriptionValues={[
+          deleting ? formatAmount(deleting.total_amount) : "",
+        ]}
       />
+
+      <RemitoReceiptsPanel remitos={remitos} onChanged={refreshAfterReview} />
     </div>
   );
 };

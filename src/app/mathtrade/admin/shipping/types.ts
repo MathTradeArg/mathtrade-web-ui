@@ -219,6 +219,35 @@ export type Remito = {
   boxes: RemitoBoxRow[];
   shares_count: number;
   shares_total: string;
+  collection: RemitoCollection;
+};
+export type RemitoCollectionBucket = { count: number; amount: string };
+export type RemitoCollection = {
+  approved: RemitoCollectionBucket;
+  pending: RemitoCollectionBucket;
+  rejected: RemitoCollectionBucket;
+  missing: RemitoCollectionBucket;
+  expected: string;
+};
+export type RemitoReceiptStatus = "pending" | "approved" | "rejected";
+export type RemitoReceiptRow = {
+  id: number;
+  share_id: number;
+  remito_id: number;
+  destination: string;
+  membership_id: number;
+  user_id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  location: string | null;
+  amount: string;
+  status: RemitoReceiptStatus;
+  rejection_reason: string;
+  submitted_at: string;
+  reviewed_at: string | null;
+  reviewed_by: string | null;
+  account: { id: number; holder_name: string; alias: string };
 };
 export type RemitoShareRow = {
   membership_id: number;
@@ -228,6 +257,8 @@ export type RemitoShareRow = {
   units: number;
   amount: string;
   account: { holder_name: string; alias: string } | null;
+  receipt_status: RemitoReceiptStatus | "missing";
+  receipt_id: number | null;
 };
 export type RemitoDetail = Remito & { shares: RemitoShareRow[] };
 export type EligibleBox = {
