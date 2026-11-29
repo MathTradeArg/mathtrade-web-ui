@@ -11,6 +11,7 @@ import useAccounting from "./useAccounting";
 import AccountingSummary from "./AccountingSummary";
 import MovementsTable from "./MovementsTable";
 import Approvals from "./approvals/Approvals";
+import Refunds from "./refunds/Refunds";
 import { IMPLEMENTED_ACCOUNTING_SECTIONS, type AccountingSection } from "./sections";
 
 const selectClass =
@@ -88,6 +89,14 @@ const AccountingPage = () => {
               mathtradeName={mathtrade?.name}
               mathtradeContributionAmount={mathtrade?.contribution_amount}
               accounts={reviewAccounts}
+              onChanged={reload}
+            />
+          ) : null}
+          {summary && section === "refunds" ? (
+            <Refunds
+              key={mathtradeId}
+              mathtradeId={mathtradeId}
+              mathtradeName={mathtrade?.name}
               onChanged={reload}
             />
           ) : null}

@@ -16,7 +16,6 @@ import {
 } from "@/utils/money";
 import { resolveApiErrorMessage } from "@/utils/apiError";
 import { publishEmailNotice } from "@/utils/paymentsEmail";
-import RefundsPanel from "./RefundsPanel";
 import PaymentsPreview from "./PaymentsPreview";
 import { accountsFooter } from "./accountsFooter";
 import type { PaymentsSummary } from "./types";
@@ -480,7 +479,6 @@ const PaymentsControl = () => {
         ) : null}
       </ConfirmModal>
       <PaymentsPreview />
-      <RefundsPanel onChanged={refresh} counts={summary?.refunds} />
     </div>
   );
 };

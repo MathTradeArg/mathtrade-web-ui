@@ -74,4 +74,10 @@ export const ACCOUNTING_I18N_KEYS = [
   "adminAccounting.movements.xls.loading",
   "adminAccounting.movements.xls.error",
   "adminAccounting.movements.xls.empty",
+  "adminPayments.refunds.title",
+  "adminPayments.refunds.help",
+  "adminPayments.refunds.summary",
+  "adminPayments.refunds.mark",
+  "adminPayments.refunds.undo",
+  "adminPayments.refunds.dueXls.btn",
 ] as const;
