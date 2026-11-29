@@ -30,7 +30,7 @@ const Output = ({ data, name, value, className, ariaLabel, icon }: OutputProps) 
       </div>
 
       {icon ? (
-        <div className="input-icon border text-ink-muted border-line order-1 border-r-0 rounded-tl-md rounded-bl-md w-[45px] flex flex-col justify-center items-center bg-surface">
+        <div className="input-icon border border-line order-1 border-r-0 rounded-tl-md rounded-bl-md w-[45px] flex flex-col justify-center items-center bg-primary/10 text-primary">
           <Icon type={icon} />
         </div>
       ) : null}

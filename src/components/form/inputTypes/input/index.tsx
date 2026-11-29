@@ -97,7 +97,7 @@ const Input = ({
       {icon ? (
         <div
           className={clsx(
-            "input-icon border text-ink-muted border-line order-1 border-r-0 rounded-tl-md rounded-bl-md w-[45px] flex flex-col justify-center items-center bg-surface",
+            "input-icon border border-line order-1 border-r-0 rounded-tl-md rounded-bl-md w-[45px] flex flex-col justify-center items-center bg-primary/10 text-primary",
             {
               "peer-focus:border-primary peer-focus:shadow-[0_0_6px_theme(colors.primary)]":
                 !disabledInput,

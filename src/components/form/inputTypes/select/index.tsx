@@ -83,7 +83,7 @@ const Select = ({
       {icon ? (
         <div
           className={clsx(
-            "border border-line border-r-0 rounded-tl-md rounded-bl-md w-[45px] flex flex-col justify-center items-center bg-surface text-ink-muted peer-focus:border-primary peer-focus:shadow-[0_0_6px_theme(colors.primary)] transition",
+            "border border-line border-r-0 rounded-tl-md rounded-bl-md w-[45px] flex flex-col justify-center items-center bg-primary/10 text-primary peer-focus:border-primary peer-focus:shadow-[0_0_6px_theme(colors.primary)] transition",
             {
               "border-primary": visiblePad,
               "shadow-[0_0_6px_theme(colors.primary)]": visiblePad && !noBorder,
