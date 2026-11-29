@@ -7,12 +7,14 @@ import I18N from "@/i18n";
 import { PRIVATE_ROUTES } from "@/config/routes";
 import useAccounting from "./useAccounting";
 import AccountingSummary from "./AccountingSummary";
+import MovementsTable from "./MovementsTable";
 
 const selectClass =
   "border border-line rounded-md p-2 text-sm bg-white w-full sm:w-auto max-w-full min-w-0";
 
 const AccountingPage = () => {
   const { mathtrades, mathtradeId, setMathtradeId, summary, loading, error } = useAccounting();
+  const mathtradeName = mathtrades.find((mt) => mt.id === mathtradeId)?.name;
 
   return (
     <>
@@ -39,6 +41,14 @@ const AccountingPage = () => {
           </div>
           <ErrorAlert error={error} />
           {summary ? <AccountingSummary summary={summary} /> : null}
+          {summary ? (
+            <MovementsTable
+              key={mathtradeId}
+              mathtradeId={mathtradeId}
+              mathtradeName={mathtradeName}
+              accounts={summary.by_account}
+            />
+          ) : null}
         </div>
       </SectionCommon>
     </>
