@@ -14,4 +14,5 @@ export const IMPLEMENTED_ACCOUNTING_SECTIONS: readonly AccountingSection[] = [
   "movements",
   "approvals",
   "refunds",
+  "accounts",
 ];

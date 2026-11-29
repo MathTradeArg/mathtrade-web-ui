@@ -14,7 +14,7 @@ export type ContributionAccount = {
 
 const ACCOUNT_FIELDS = ["holder_name", "alias", "cbu", "bank"] as const;
 
-const useContributionAccounts = (mathtradeId: number) => {
+const useContributionAccounts = (mathtradeId: number, onChanged?: () => void) => {
   const [editingId, setEditingId] = useState<number | "new" | null>(null);
   // Stable reference: useFetch depends on urlParams, and a fresh array on
   // every render makes its autoLoad effect refetch in a loop.
@@ -33,7 +33,8 @@ const useContributionAccounts = (mathtradeId: number) => {
   const afterSave = useCallback(() => {
     setEditingId(null);
     loadAccounts();
-  }, [loadAccounts]);
+    onChanged?.();
+  }, [loadAccounts, onChanged]);
 
   const [createAccount, , creating, errorCreate] = useFetch({
     endpoint: "POST_CONTRIBUTION_ACCOUNT",

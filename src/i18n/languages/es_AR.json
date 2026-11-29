@@ -1606,7 +1606,7 @@
   "adminPayments.receipts.rejectTitle": "Rechazar comprobante",
   "adminPayments.receipts.reasonPlaceholder": "Motivo del rechazo (lo va a ver el participante)",
   "adminPayments.receipts.rejectHelp": "El participante puede subir un comprobante nuevo cuando quiera.",
-  "adminPayments.refunds.title": "Devoluciones",
+  "adminPayments.refunds.title": "Reintegros",
   "adminPayments.refunds.help": "Participantes cuya inscripción abonada supera lo que les toca pagar. Cargan alias o CBU desde Mis pagos; el equipo reparte la lista y marca cada devolución hecha.",
   "adminPayments.refunds.filter.pending": "Pendientes de devolver",
   "adminPayments.refunds.filter.refunded": "Devueltos",

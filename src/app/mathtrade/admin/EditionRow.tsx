@@ -7,7 +7,6 @@ import { LoadingBox } from "@/components/loading";
 import { mathtradeRulebookPDFurl } from "@/config/rulebook";
 import EditionForm from "./EditionForm";
 import ConfirmModal from "@/components/confirmModal";
-import ContributionAccounts from "./ContributionAccounts";
 
 const baseURL = process.env.BASE_URL;
 
@@ -150,8 +149,6 @@ const EditionRow = ({
             </div>
             <ErrorAlert error={errorRulebook} />
           </div>
-
-          <ContributionAccounts mathtradeId={mathtrade.id} />
 
           <ConfirmModal
             isOpen={!!pendingActivation}

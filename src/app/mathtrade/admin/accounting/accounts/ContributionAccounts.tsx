@@ -48,7 +48,13 @@ const AccountForm = ({
   </Form>
 );
 
-const ContributionAccounts = ({ mathtradeId }: { mathtradeId: number }) => {
+const ContributionAccounts = ({
+  mathtradeId,
+  onChanged,
+}: {
+  mathtradeId: number;
+  onChanged?: () => void;
+}) => {
   const {
     accounts,
     editingId,
@@ -58,10 +64,10 @@ const ContributionAccounts = ({ mathtradeId }: { mathtradeId: number }) => {
     removeAccount,
     busy,
     error,
-  } = useContributionAccounts(mathtradeId);
+  } = useContributionAccounts(mathtradeId, onChanged);
 
   return (
-    <div className="relative mt-5 pt-4 border-t border-line">
+    <div className="relative">
       <h4 className="text-card-title mb-2 text-ink">
         <I18N id="adminPanel.contribution.accountsTitle" />
       </h4>

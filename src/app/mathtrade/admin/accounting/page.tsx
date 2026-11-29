@@ -12,6 +12,7 @@ import AccountingSummary from "./AccountingSummary";
 import MovementsTable from "./MovementsTable";
 import Approvals from "./approvals/Approvals";
 import Refunds from "./refunds/Refunds";
+import ContributionAccounts from "./accounts/ContributionAccounts";
 import { IMPLEMENTED_ACCOUNTING_SECTIONS, type AccountingSection } from "./sections";
 
 const selectClass =
@@ -99,6 +100,9 @@ const AccountingPage = () => {
               mathtradeName={mathtrade?.name}
               onChanged={reload}
             />
+          ) : null}
+          {summary && section === "accounts" && mathtradeId ? (
+            <ContributionAccounts key={mathtradeId} mathtradeId={mathtradeId} onChanged={reload} />
           ) : null}
         </div>
       </SectionCommon>
