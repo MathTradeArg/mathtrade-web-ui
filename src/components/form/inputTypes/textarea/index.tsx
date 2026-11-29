@@ -34,9 +34,11 @@ const Textarea = ({
 }: TextareaProps) => {
   const [valueInput, setValueInput] = useState("");
 
+  const externalValue = (data && data[name]) || "";
+
   useEffect(() => {
-    setValueInput((data && data[name]) || "");
-  }, [data, name]);
+    setValueInput(externalValue);
+  }, [externalValue]);
 
   return (
     <textarea
