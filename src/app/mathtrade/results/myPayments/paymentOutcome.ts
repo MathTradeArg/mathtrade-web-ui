@@ -13,6 +13,23 @@ export const paymentOutcome = (net: unknown): PaymentOutcome => {
 /** Amount the participant gets back (always positive). */
 export const refundAmount = (net: unknown): string => absAmount(net);
 
+const LOADED_REFUND_STATUSES: RefundState["status"][] = ["submitted", "refunded", "donated"];
+
+export const showsRefundSection = (
+  net: unknown,
+  refund: Pick<RefundState, "status"> | null | undefined,
+): boolean => {
+  if (!refund) return false;
+  if (LOADED_REFUND_STATUSES.includes(refund.status)) return true;
+  return paymentOutcome(net) === "refund";
+};
+
+export const refundLeft = (
+  net: unknown,
+  refund: Pick<RefundState, "amount"> | null | undefined,
+  remitoCreditApplied: number,
+): string => refund?.amount ?? (remitoCreditApplied > 0 ? "0.00" : refundAmount(net));
+
 type Published = Extract<MyPayments, { published: true }>;
 
 /** The tab shows with games to pay, or with credit (a refund may be due even
@@ -33,7 +50,8 @@ export const isOrganizationCostsSettled = (
   const outcome = paymentOutcome(net);
   if (outcome === "zero") return true;
   if (outcome === "transfer") return receipt?.status === "approved";
+  if (!refund) return true;
   return (
-    refund?.status === "submitted" || refund?.status === "refunded" || refund?.status === "donated"
+    refund.status === "submitted" || refund.status === "refunded" || refund.status === "donated"
   );
 };

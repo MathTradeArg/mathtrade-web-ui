@@ -57,6 +57,7 @@ const CollectionSummary = ({
         collectionLine(collection.rejected),
         collectionLine(collection.missing),
         formatAmount(collection.expected),
+        formatAmount(collection.credit_applied),
       ]}
     />
   </p>
@@ -85,6 +86,12 @@ const SharesTable = ({ detail }: { detail: RemitoDetail }) =>
               <I18N id="adminRemitos.shares.amount" />
             </th>
             <th className="pr-3 py-1">
+              <I18N id="adminRemitos.shares.creditApplied" />
+            </th>
+            <th className="pr-3 py-1">
+              <I18N id="adminRemitos.shares.amountToPay" />
+            </th>
+            <th className="pr-3 py-1">
               <I18N id="adminRemitos.shares.account" />
             </th>
             <th className="py-1">
@@ -99,6 +106,8 @@ const SharesTable = ({ detail }: { detail: RemitoDetail }) =>
               <td className="pr-3 py-1">{share.location}</td>
               <td className="pr-3 py-1">{share.units}</td>
               <td className="pr-3 py-1">{formatAmount(share.amount)}</td>
+              <td className="pr-3 py-1">{formatAmount(share.credit_applied)}</td>
+              <td className="pr-3 py-1">{formatAmount(share.amount_to_pay)}</td>
               <td className="pr-3 py-1 break-words">
                 {share.account ? (
                   `${share.account.holder_name} (${share.account.alias})`

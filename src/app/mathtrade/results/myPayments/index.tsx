@@ -3,11 +3,16 @@ import { useState } from "react";
 import I18N from "@/i18n";
 import CopyValue from "@/components/copyValue";
 import { formatDueDate } from "../../../../utils/paymentsEmail.ts";
-import { amountSign, formatAmount, negateAmount } from "@/utils/money";
+import { amountSign, formatAmount, negateAmount, parseCents } from "@/utils/money";
 import ReceiptSection from "./ReceiptSection";
 import RefundSection from "./RefundSection";
 import RemitoSection from "./RemitoSection";
-import { isOrganizationCostsSettled, paymentOutcome, refundAmount } from "./paymentOutcome";
+import {
+  isOrganizationCostsSettled,
+  paymentOutcome,
+  refundLeft as computeRefundLeft,
+  showsRefundSection,
+} from "./paymentOutcome";
 import type { MyPayments as MyPaymentsData } from "./types";
 
 const COLLAPSE_OVER = 10;
@@ -48,7 +53,14 @@ const MyPayments = ({
   const remitos = Array.isArray(data.remitos) ? data.remitos : [];
   const hasRemitos = remitos.length > 0;
 
-  if (games_count === 0 && !hasCredit) {
+  const remitoCreditApplied = remitos.reduce(
+    (total, remito) => total + (parseCents(remito.credit_applied) ?? 0),
+    0,
+  );
+  const refundVisible = showsRefundSection(net_amount, refund);
+  const refundLeft = computeRefundLeft(net_amount, refund, remitoCreditApplied);
+
+  if (games_count === 0 && !hasCredit && !refundVisible) {
     if (hasRemitos) {
       return (
         <div className="md:px-7 px-3 py-7 flex flex-col gap-6">
@@ -108,9 +120,7 @@ const MyPayments = ({
                 <I18N id={`payments.outcome.${outcome}.label`} />
               </p>
               <p className="text-2xl font-bold mb-2">
-                {outcome === "refund"
-                  ? formatAmount(refundAmount(net_amount))
-                  : formatAmount(net_amount)}
+                {outcome === "refund" ? formatAmount(refundLeft) : formatAmount(net_amount)}
               </p>
               {outcome === "transfer" && formatDueDate(data.payments_due_date) ? (
                 <p className="text-sm font-medium mb-2">
@@ -137,7 +147,7 @@ const MyPayments = ({
                     <span>{formatAmount(shipping_amount)}</span>
                   </li>
                 )}
-                {hasCredit && (
+                {hasCredit && outcome !== "refund" && (
                   <li className="flex justify-between gap-2">
                     <span>
                       <I18N id="payments.toTransfer.credit" />
@@ -175,10 +185,10 @@ const MyPayments = ({
             ) : null}
           </section>
 
-          {outcome === "refund" && refund ? (
+          {refundVisible && refund ? (
             <RefundSection
               refund={refund}
-              amount={refundAmount(net_amount)}
+              amount={refundLeft}
               onChanged={onChanged}
               readOnly={readOnly}
             />

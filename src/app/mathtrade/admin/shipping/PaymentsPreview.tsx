@@ -4,34 +4,37 @@ import Button from "@/components/button";
 import ErrorAlert from "@/components/errorAlert";
 import I18N, { getI18Ntext } from "@/i18n";
 import useFetch from "@/hooks/useFetch";
-import { absAmount, amountSign, formatAmount } from "@/utils/money";
+import { formatAmount } from "@/utils/money";
 import MyPayments from "@/app/mathtrade/results/myPayments";
 import type { MyPayments as MyPaymentsData } from "@/app/mathtrade/results/myPayments/types";
+import { previewRowOutcome } from "./paymentsPreviewRow";
 import type { PaymentsMemberRow } from "./types";
 
 const SEARCH_DELAY_MS = 300;
 
 // One line per participant: games and net, then receipt or refund state.
 const rowSummary = (row: PaymentsMemberRow): string => {
-  const net = row.net_amount ?? row.total_to_transfer;
-  const sign = amountSign(net);
+  const outcome = previewRowOutcome(row);
   const games = getI18Ntext(
     row.games_count === 1 ? "adminPayments.preview.games.one" : "adminPayments.preview.games",
     [row.games_count],
   );
-  if (sign < 0) {
+  if (outcome.kind === "refund") {
     return getI18Ntext("adminPayments.preview.rowRefund", [
       games,
-      formatAmount(absAmount(net)),
-      getI18Ntext(`adminPayments.preview.refund.${row.refund_status || "missing"}`),
+      formatAmount(outcome.amount),
+      getI18Ntext(`adminPayments.preview.refund.${outcome.status}`),
     ]);
   }
-  if (sign === 0) {
+  if (outcome.kind === "creditApplied") {
+    return getI18Ntext("adminPayments.preview.rowCreditApplied", [games]);
+  }
+  if (outcome.kind === "zero") {
     return getI18Ntext("adminPayments.preview.rowZero", [games]);
   }
   return getI18Ntext("adminPayments.preview.row", [
     games,
-    formatAmount(net),
+    formatAmount(outcome.amount),
     getI18Ntext(`adminPayments.preview.receipt.${row.receipt_status || "missing"}`),
   ]);
 };

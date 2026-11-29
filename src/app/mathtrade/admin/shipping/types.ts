@@ -78,6 +78,7 @@ export type PaymentsSummary = {
     refunded: number;
     // Donors are out of due/with_account/missing.
     donated: { count: number; total: string };
+    applied_to_remitos?: { total: string };
   };
   // Active donations whose snapshot no longer matches the net: publishing is
   // refused while this is above zero.
@@ -134,6 +135,8 @@ export type PaymentsMemberRow = {
   credit_amount: string;
   net_amount: string;
   refund_status: "missing" | "submitted" | "refunded" | "donated" | null;
+  // Refund left after the credit applied to remitos; null when net >= 0, absent in old bodies.
+  refund_amount?: string | null;
   // null when the member has nothing to transfer (net <= 0).
   receipt_status: "missing" | "pending" | "approved" | "rejected" | null;
 };
@@ -227,6 +230,7 @@ export type RemitoCollection = {
   pending: RemitoCollectionBucket;
   rejected: RemitoCollectionBucket;
   missing: RemitoCollectionBucket;
+  credit_applied: string;
   expected: string;
 };
 export type RemitoReceiptStatus = "pending" | "approved" | "rejected";
@@ -256,6 +260,8 @@ export type RemitoShareRow = {
   location: string | null;
   units: number;
   amount: string;
+  credit_applied: string;
+  amount_to_pay: string;
   account: { holder_name: string; alias: string } | null;
   receipt_status: RemitoReceiptStatus | "missing";
   receipt_id: number | null;
