@@ -42,8 +42,8 @@ const Approvals = ({
     <div className="min-w-0">
       <CollapsibleSection
         title={<I18N id="adminAccounting.approvals.contributions" />}
-        defaultOpen
-        storageKey="mt_admin_accounting_contributions_open"
+        defaultOpen={false}
+        mountOnOpen
       >
         <ContributionsReview
           mathtradeId={mathtradeId}
@@ -62,7 +62,7 @@ const Approvals = ({
       <CollapsibleSection
         title={<I18N id="adminRemitos.receipts.title" />}
         defaultOpen={false}
-        storageKey="mt_admin_accounting_remito_receipts_open"
+        mountOnOpen
       >
         <RemitoReceiptsPanel mathtradeId={mathtradeId} onChanged={onChanged} />
       </CollapsibleSection>

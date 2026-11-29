@@ -6,12 +6,12 @@ import I18N, { getI18Ntext } from "@/i18n";
 import { formatAmount } from "@/utils/money";
 import useMovements from "./useMovements";
 import { signedMovementAmount } from "./movementsExcel";
+import { MOVEMENT_COLUMNS, movementDisplay } from "./movementRow";
 import type { AccountBreakdown, MovementFilters } from "./types";
 
 const PAGE_SIZE = 50;
 
-const fieldClass =
-  "border border-line rounded-md p-2 text-sm bg-white w-full sm:w-auto max-w-full min-w-0";
+const fieldClass = "border border-line rounded-md p-2 text-sm bg-white w-full sm:w-auto max-w-full min-w-0";
 
 const formatDay = (isoDate: string) => {
   const [year, month, day] = isoDate.slice(0, 10).split("-");
@@ -76,7 +76,11 @@ const MovementsTable = ({
           className={fieldClass}
           aria-label={t("filter.source")}
           value={filters.source}
-          onChange={(e) => changeFilters({ source: e.target.value as MovementFilters["source"] })}
+          onChange={(e) =>
+            changeFilters({
+              source: e.target.value as MovementFilters["source"],
+            })
+          }
         >
           <option value="">{t("filter.sourceAll")}</option>
           {SOURCES.map((source) => (
@@ -148,11 +152,13 @@ const MovementsTable = ({
           ))}
         </div>
       ) : null}
-      <div className={clsx("overflow-x-auto border border-line rounded-md bg-white", loading && "opacity-60")}>
+      <div
+        className={clsx("overflow-x-auto border border-line rounded-md bg-white", loading && "opacity-60")}
+      >
         <table className="w-full text-sm">
           <thead className="text-left bg-gray-50">
             <tr>
-              {["date", "kind", "source", "account", "member"].map((key) => (
+              {MOVEMENT_COLUMNS.map((key) => (
                 <th key={key} className="p-2 font-semibold whitespace-nowrap">
                   {t(`column.${key}`)}
                 </th>
@@ -161,32 +167,38 @@ const MovementsTable = ({
             </tr>
           </thead>
           <tbody>
-            {rows.map((movement) => (
-              <tr key={movement.id} className="border-t border-line align-top">
-                <td className="p-2 whitespace-nowrap">{formatDay(movement.date)}</td>
-                <td className="p-2">{t(`kind.${movement.kind}`)}</td>
-                <td className="p-2">{t(`source.${movement.source}`)}</td>
-                <td className="p-2">{movement.account_label}</td>
-                <td className="p-2 min-w-0 break-words">
-                  {movement.member}
-                  {movement.concept ? <span className="block text-gray-600">{movement.concept}</span> : null}
-                  {movement.manual && movement.source !== "manual" ? (
-                    <span className="block text-xs text-gray-600">{t("manual")}</span>
-                  ) : null}
-                </td>
-                <td
-                  className={clsx(
-                    "p-2 text-right whitespace-nowrap",
-                    movement.kind === "expense" && "text-danger",
-                  )}
-                >
-                  {formatAmount(signedMovementAmount(movement))}
-                </td>
-              </tr>
-            ))}
+            {rows.map((movement) => {
+              const display = movementDisplay(movement);
+              return (
+                <tr key={movement.id} className="border-t border-line align-top">
+                  <td className="p-2 whitespace-nowrap">{formatDay(movement.date)}</td>
+                  <td className="p-2">{t(`kind.${movement.kind}`)}</td>
+                  <td className="p-2">{t(`source.${movement.source}`)}</td>
+                  <td className="p-2">{movement.account_label}</td>
+                  <td className="p-2 min-w-0 break-words">{display.member ?? "—"}</td>
+                  <td className="p-2 min-w-0 break-words">
+                    {display.concept || "—"}
+                    {display.note ? (
+                      <span className="block text-xs text-gray-600">{display.note}</span>
+                    ) : null}
+                    {display.withoutReceipt ? (
+                      <span className="block text-xs text-gray-600">{t("manual")}</span>
+                    ) : null}
+                  </td>
+                  <td
+                    className={clsx(
+                      "p-2 text-right whitespace-nowrap",
+                      movement.kind === "expense" && "text-danger",
+                    )}
+                  >
+                    {formatAmount(signedMovementAmount(movement))}
+                  </td>
+                </tr>
+              );
+            })}
             {!rows.length && !loading ? (
               <tr>
-                <td colSpan={6} className="p-4 text-center text-gray-600">
+                <td colSpan={MOVEMENT_COLUMNS.length + 1} className="p-4 text-center text-gray-600">
                   {t("empty")}
                 </td>
               </tr>
@@ -201,7 +213,13 @@ const MovementsTable = ({
         <span className="text-sm text-gray-600">
           <I18N id="adminAccounting.movements.page.of" values={[page, pages]} />
         </span>
-        <Button type="button" sm outline disabled={page >= pages || loading} onClick={() => setPage(page + 1)}>
+        <Button
+          type="button"
+          sm
+          outline
+          disabled={page >= pages || loading}
+          onClick={() => setPage(page + 1)}
+        >
           <I18N id="adminAccounting.movements.page.next" />
         </Button>
       </div>

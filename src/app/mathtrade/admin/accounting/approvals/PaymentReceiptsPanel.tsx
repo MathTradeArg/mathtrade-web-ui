@@ -178,7 +178,6 @@ const PaymentReceiptsPanel = ({
         </div>
       }
       defaultOpen={false}
-      storageKey="mt_admin_payments_receipts_open"
     >
       <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 mb-4 w-full min-w-0 max-w-full">
         <select

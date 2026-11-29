@@ -1583,7 +1583,7 @@
   "adminPayments.preview.close": "Cerrar vista previa",
   "adminPayments.preview.readOnlyNote": "Es lo que vería este participante. No se puede subir ni modificar nada desde acá.",
   "adminPayments.receiptsCount": "Comprobantes: $$$ aprobados · $$$ pendientes · $$$ rechazados · $$$ sin comprobante",
-  "adminPayments.receipts.title": "Comprobantes de pago",
+  "adminPayments.receipts.title": "Comprobantes de pagos de operatoria",
   "adminPayments.receipts.filter.pending": "Pendientes",
   "adminPayments.receipts.filter.approved": "Aprobados",
   "adminPayments.receipts.filter.rejected": "Rechazados",
