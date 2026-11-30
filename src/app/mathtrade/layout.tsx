@@ -20,6 +20,7 @@ import { AdminUserModalProvider } from "@/components/adminUserModal";
 import ToastProvider from "@/components/toast/ToastProvider";
 import EventModeGuard from "@/components/eventModeGate/EventModeGuard";
 import HiddenInEventMode from "@/components/eventModeGate/HiddenInEventMode";
+import { MyPaymentsProvider } from "@/context/myPayments";
 import type { ReactNode } from "react";
 
 export default function MathTradeLayout({ children }: { children: ReactNode }) {
@@ -27,6 +28,7 @@ export default function MathTradeLayout({ children }: { children: ReactNode }) {
     <>
       <PrivateEnvironmentNoSSR>
         <PageContextProvider>
+        <MyPaymentsProvider>
         <ToastProvider>
         <AdminUserModalProvider>
         <TourContextProvider>
@@ -69,6 +71,7 @@ export default function MathTradeLayout({ children }: { children: ReactNode }) {
         </TourContextProvider>
         </AdminUserModalProvider>
         </ToastProvider>
+        </MyPaymentsProvider>
         </PageContextProvider>
       </PrivateEnvironmentNoSSR>
     </>

@@ -42,6 +42,13 @@ export const hasPaymentsTab = (payments: MyPayments | null | undefined): boolean
   return body.games_count > 0 || amountSign(body.credit_amount) > 0 || !!body.refund || hasRemitos;
 };
 
+export const hasPendingPaymentAction = (payments: MyPayments | null | undefined): boolean => {
+  if (!hasPaymentsTab(payments)) return false;
+  const body = payments as Published;
+  const net = body.net_amount ?? body.total_to_transfer;
+  return !isOrganizationCostsSettled(net, body.receipt, body.refund);
+};
+
 export const isOrganizationCostsSettled = (
   net: unknown,
   receipt: Pick<PaymentReceipt, "status"> | null | undefined,

@@ -7,6 +7,7 @@ import EditionCard from "./editionCard";
 import EditionStats from "./editionStats";
 import Referral from "@/components/referral";
 import ReferralInvite from "./referralInvite";
+import PendingPayment from "./pendingPayment";
 import UserQR from "@/components/userQr";
 import useTour from "@/tours/useTour";
 import Link from "next/link";
@@ -53,6 +54,7 @@ const HomeContent = () => {
         <>
           <EditionCard />
           <UserQR />
+          <PendingPayment />
           {/* Numbers and calendar side by side, both stacked. */}
           <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-6 mb-6">
             <section className="bg-card border border-line p-5 rounded-card shadow-card">
