@@ -1,11 +1,10 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import useFetch from "@/hooks/useFetch";
-import { useStore } from "@/store";
 import { openAuthenticatedFile } from "@/hooks/useFetch/utils";
 import { getI18Ntext } from "@/i18n";
 import { downloadMissingExcel, missingRows } from "./missingReceiptsExcel";
-import type { PaymentReceiptMissingRow, PaymentReceiptRow } from "./types";
+import type { PaymentReceiptMissingRow, PaymentReceiptRow } from "../../shipping/types";
 
 export type ReceiptReviewRow = PaymentReceiptRow | PaymentReceiptMissingRow;
 
@@ -16,8 +15,11 @@ export const isMissingReceipt = (
 ): row is PaymentReceiptMissingRow => !("id" in row);
 
 // Review of the "Mis pagos" receipts of the active edition (admin Pagos tab).
-const usePaymentReceipts = (onChanged: () => void) => {
-  const mathtradeId = useStore((state) => state.data?.mathtrade?.id) ?? null;
+const usePaymentReceipts = (
+  mathtradeId: number | null,
+  mathtradeName: string | undefined,
+  onChanged: () => void,
+) => {
   const [status, setStatus] = useState("pending");
   const [account, setAccount] = useState("");
   const [rejecting, setRejecting] = useState<PaymentReceiptRow | null>(null);
@@ -25,11 +27,6 @@ const usePaymentReceipts = (onChanged: () => void) => {
   // Stable reference: useFetch refetches whenever urlParams changes identity.
   const urlParams = useMemo(() => [mathtradeId ?? 0], [mathtradeId]);
 
-  const [loadAccounts, accounts] = useFetch({
-    endpoint: "GET_CONTRIBUTION_ACCOUNTS",
-    urlParams,
-    initialState: [],
-  });
   const [loadReceipts, receipts, loading, errorList] = useFetch({
     endpoint: "GET_PAYMENT_RECEIPTS",
     urlParams,
@@ -44,7 +41,6 @@ const usePaymentReceipts = (onChanged: () => void) => {
     urlParams,
   });
   const [nothingToExport, setNothingToExport] = useState(false);
-  const mathtradeName = useStore((state) => state.data?.mathtrade?.name);
   const exportMissing = useCallback(async () => {
     setNothingToExport(false);
     const data = await loadMissing({ params: { status: "missing" } });
@@ -79,10 +75,6 @@ const usePaymentReceipts = (onChanged: () => void) => {
     if (account) params.account = account;
     loadReceipts({ params });
   }, [mathtradeId, status, account, loadReceipts]);
-
-  useEffect(() => {
-    if (mathtradeId) loadAccounts();
-  }, [mathtradeId, loadAccounts]);
 
   useEffect(() => {
     reload();
@@ -141,7 +133,6 @@ const usePaymentReceipts = (onChanged: () => void) => {
     setStatus,
     account,
     setAccount,
-    accounts: accounts || [],
     receipts: (receipts || []) as ReceiptReviewRow[],
     loading: loading || approving || rejectingLoading || undoing,
     error: errorList || errorApprove || errorReject || errorUndo,

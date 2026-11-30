@@ -7,7 +7,6 @@ import I18N, { getI18Ntext } from "@/i18n";
 import { formatAmount } from "@/utils/money";
 import { RECEIPT_ACCEPT, receiptClientError } from "@/utils/receiptFile";
 import useRemitos from "./useRemitos";
-import RemitoReceiptsPanel from "./RemitoReceiptsPanel";
 import type {
   EligibleBox,
   Remito,
@@ -210,14 +209,6 @@ const RemitosPanel = () => {
     boxIds.length > 0 &&
     (editing ? true : Boolean(file)) &&
     !localError;
-
-  const refreshAfterReview = () => {
-    reload();
-    if (expanded !== null) {
-      const open = remitos.find((r) => r.id === expanded);
-      if (open) showDetail(open);
-    }
-  };
 
   const toggleDetail = (remito: Remito) => {
     if (expanded === remito.id) {
@@ -448,8 +439,6 @@ const RemitosPanel = () => {
           deleting ? formatAmount(deleting.total_amount) : "",
         ]}
       />
-
-      <RemitoReceiptsPanel remitos={remitos} onChanged={refreshAfterReview} />
     </div>
   );
 };

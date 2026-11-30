@@ -1,14 +1,13 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useFetch from "@/hooks/useFetch";
-import { useStore } from "@/store";
 import { getI18Ntext } from "@/i18n";
 import {
   downloadPendingRefundsExcel,
   dueRefundRows,
   listRows,
 } from "./pendingRefundsExcel";
-import type { RefundDonationRow, RefundListRow, RefundMissingRow, RefundRow } from "./types";
+import type { RefundDonationRow, RefundListRow, RefundMissingRow, RefundRow } from "../../shipping/types";
 
 // By shape, not by the status filter: right after switching the filter the
 // previous list is still shown until the new one loads.
@@ -23,8 +22,11 @@ export type RefundFilter = "pending" | "refunded" | "missing" | "donated";
 
 // Refund list of the active edition (admin Pagos tab). The team splits it by
 // hand: mark refunded / undo, and an Excel export.
-const useRefunds = (onChanged: () => void) => {
-  const mathtradeId = useStore((state) => state.data?.mathtrade?.id) ?? null;
+const useRefunds = (
+  mathtradeId: number | null,
+  mathtradeName: string | undefined,
+  onChanged: () => void,
+) => {
   const [status, setStatus] = useState<RefundFilter>("pending");
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
@@ -59,7 +61,6 @@ const useRefunds = (onChanged: () => void) => {
   // not paginated; a paginated answer with a next page is refused, never
   // exported as a partial file.
   const [loadDue] = useFetch({ endpoint: "GET_PAYMENT_REFUNDS", urlParams });
-  const mathtradeName = useStore((state) => state.data?.mathtrade?.name);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(false);
   const [nothingToExport, setNothingToExport] = useState(false);

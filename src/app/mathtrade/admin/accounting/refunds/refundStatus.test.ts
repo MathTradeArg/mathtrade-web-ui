@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { REFUND_ROW_STATUSES } from "./types.ts";
+import { REFUND_ROW_STATUSES } from "../../shipping/types.ts";
 
 const es: Record<string, string> = JSON.parse(
-  readFileSync(new URL("../../../../i18n/languages/es_AR.json", import.meta.url), "utf8")
+  readFileSync(new URL("../../../../../i18n/languages/es_AR.json", import.meta.url), "utf8")
 );
 
 test("every refund row status has an i18n key", () => {

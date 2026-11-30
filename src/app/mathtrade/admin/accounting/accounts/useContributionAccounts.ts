@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useMemo, useState } from "react";
 import useFetch from "@/hooks/useFetch";
+import { createCallMarker } from "../callMarker";
 import { pickLastError, type AccountCall } from "./accountErrors";
 
 export type ContributionAccount = {
@@ -14,13 +15,13 @@ export type ContributionAccount = {
 
 const ACCOUNT_FIELDS = ["holder_name", "alias", "cbu", "bank"] as const;
 
-const useContributionAccounts = (mathtradeId: number) => {
+const useContributionAccounts = (mathtradeId: number, onChanged?: () => void) => {
   const [editingId, setEditingId] = useState<number | "new" | null>(null);
   // Stable reference: useFetch depends on urlParams, and a fresh array on
   // every render makes its autoLoad effect refetch in a loop.
   const urlParams = useMemo(() => [mathtradeId], [mathtradeId]);
   const [lastCall, setLastCall] = useState<AccountCall>("list");
-  const markCall = useCallback((call: AccountCall) => () => setLastCall(call), []);
+  const markCall = useMemo(() => createCallMarker<AccountCall>(setLastCall), []);
 
   const [loadAccounts, accounts, loading, errorList] = useFetch({
     endpoint: "GET_CONTRIBUTION_ACCOUNTS",
@@ -33,7 +34,8 @@ const useContributionAccounts = (mathtradeId: number) => {
   const afterSave = useCallback(() => {
     setEditingId(null);
     loadAccounts();
-  }, [loadAccounts]);
+    onChanged?.();
+  }, [loadAccounts, onChanged]);
 
   const [createAccount, , creating, errorCreate] = useFetch({
     endpoint: "POST_CONTRIBUTION_ACCOUNT",

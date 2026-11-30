@@ -1,8 +1,6 @@
 "use client";
 import { useState } from "react";
 import clsx from "clsx";
-import PageHeader from "@/components/pageHeader";
-import SectionCommon from "@/components/sections/common";
 import ErrorAlert from "@/components/errorAlert";
 import Button from "@/components/button";
 import Modal from "@/components/modal";
@@ -104,17 +102,25 @@ const RejectModal = ({
   );
 };
 
-const ContributionsReviewPage = () => {
+export type ReviewAccount = { id: number; holder_name: string; alias: string };
+
+const ContributionsReview = ({
+  mathtradeId,
+  mathtradeContributionAmount,
+  accounts,
+  onChanged,
+}: {
+  mathtradeId: number | null;
+  mathtradeContributionAmount?: string | null;
+  accounts: ReviewAccount[];
+  onChanged: () => void;
+}) => {
   const { isNewUser } = useAdminUser();
   const {
-    mathtrades,
-    mathtradeId,
-    setMathtradeId,
     status,
     setStatus,
     account,
     setAccount,
-    accounts,
     contributions,
     loading,
     error,
@@ -125,12 +131,11 @@ const ContributionsReviewPage = () => {
     rejecting,
     setRejecting,
     viewReceipt,
-  } = useContributionsReview();
+  } = useContributionsReview(mathtradeId, onChanged);
   const [confirm, setConfirm] = useState<PendingConfirm>(null);
 
-  const mathtrade = mathtrades.find((mt: any) => mt.id === mathtradeId);
-  const editionAmount = mathtrade?.contribution_amount
-    ? formatAmount(mathtrade.contribution_amount)
+  const editionAmount = mathtradeContributionAmount
+    ? formatAmount(mathtradeContributionAmount)
     : "";
   const showingMissing = contributions.length > 0 && isMissingRow(contributions[0]);
 
@@ -179,24 +184,8 @@ const ContributionsReviewPage = () => {
 
   return (
     <>
-      <PageHeader title="title.AdminContributions" variant="minimal" />
-      <SectionCommon loading={loading}>
-        <div className="md:px-7 px-3 py-7">
+      <div className={clsx("min-w-0", { "opacity-60": loading })}>
           <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 mb-5 w-full min-w-0 max-w-full">
-            <select
-              className={selectClass}
-              value={mathtradeId ?? ""}
-              onChange={(e) => {
-                setMathtradeId(Number(e.target.value));
-                setAccount("");
-              }}
-            >
-              {mathtrades.map((mt: any) => (
-                <option key={mt.id} value={mt.id}>
-                  {mt.name}
-                </option>
-              ))}
-            </select>
             <select className={selectClass} value={status} onChange={(e) => setStatus(e.target.value)}>
               {["pending", "approved", "rejected", "missing", ""].map((value) => (
                 <option key={value} value={value}>
@@ -206,7 +195,7 @@ const ContributionsReviewPage = () => {
             </select>
             <select className={selectClass} value={account} onChange={(e) => setAccount(e.target.value)}>
               <option value="">{getI18Ntext("adminContributions.filter.allAccounts")}</option>
-              {accounts.map((a: any) => (
+              {accounts.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.holder_name} ({a.alias})
                 </option>
@@ -308,8 +297,7 @@ const ContributionsReviewPage = () => {
             </div>
             )
           )}
-        </div>
-      </SectionCommon>
+      </div>
       <RejectModal row={rejecting} onClose={() => setRejecting(null)} onReject={reject} />
       <ConfirmModal
         isOpen={!!confirm}
@@ -335,4 +323,4 @@ const ContributionsReviewPage = () => {
   );
 };
 
-export default ContributionsReviewPage;
+export default ContributionsReview;

@@ -15,11 +15,11 @@ import { parseAmount } from "./useAdminPanel";
 
 const ADMIN_LINKS = [
   { path: PRIVATE_ROUTES.ADMIN_USERS.path, label: "adminUsers.link" },
-  { path: PRIVATE_ROUTES.ADMIN_CONTRIBUTIONS.path, label: "adminContributions.link" },
   { path: PRIVATE_ROUTES.ADMIN_RULES_QUESTIONS.path, label: "adminRulesQuestions.link" },
   { path: PRIVATE_ROUTES.ADMIN_SELF_EXCLUDED.path, label: "adminSelfExcluded.link" },
   { path: PRIVATE_ROUTES.ADMIN_SHIPPING.path, label: "adminShipping.link" },
   { path: PRIVATE_ROUTES.ADMIN_REPORTS.path, label: "adminReports.link" },
+  { path: PRIVATE_ROUTES.ADMIN_ACCOUNTING.path, label: "adminAccounting.link" },
 ];
 
 const AdminPanelPage = () => {

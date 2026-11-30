@@ -9,8 +9,9 @@ import Icon from "@/components/icon";
 import { formatAmount } from "@/utils/money";
 import { AdminUserName } from "@/components/adminUserModal";
 import usePaymentReceipts, { isMissingReceipt } from "./usePaymentReceipts";
-import CollapsibleSection from "./CollapsibleSection";
-import type { PaymentReceiptRow, PaymentsSummary } from "./types";
+import CollapsibleSection from "../../shipping/CollapsibleSection";
+import type { ReviewAccount } from "./ContributionsReview";
+import type { PaymentReceiptRow, PaymentsSummary } from "../../shipping/types";
 
 const fullName = (row: { first_name: string; last_name: string }) =>
   `${row.first_name} ${row.last_name}`.trim();
@@ -95,9 +96,15 @@ const RejectModal = ({
 
 // Review list of the "Mis pagos" receipts, inside the admin Pagos tab.
 const PaymentReceiptsPanel = ({
+  mathtradeId,
+  mathtradeName,
+  accounts,
   onChanged,
   counts,
 }: {
+  mathtradeId: number | null;
+  mathtradeName: string | undefined;
+  accounts: ReviewAccount[];
   onChanged: () => void;
   counts?: PaymentsSummary["receipts"];
 }) => {
@@ -106,7 +113,6 @@ const PaymentReceiptsPanel = ({
     setStatus,
     account,
     setAccount,
-    accounts,
     receipts,
     loading,
     error,
@@ -120,7 +126,7 @@ const PaymentReceiptsPanel = ({
     exporting,
     errorExport,
     nothingToExport,
-  } = usePaymentReceipts(onChanged);
+  } = usePaymentReceipts(mathtradeId, mathtradeName, onChanged);
   const [undoing, setUndoing] = useState<PaymentReceiptRow | null>(null);
 
   return (
@@ -172,7 +178,6 @@ const PaymentReceiptsPanel = ({
         </div>
       }
       defaultOpen={false}
-      storageKey="mt_admin_payments_receipts_open"
     >
       <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 mb-4 w-full min-w-0 max-w-full">
         <select
@@ -194,7 +199,7 @@ const PaymentReceiptsPanel = ({
           <option value="">
             {getI18Ntext("adminPayments.receipts.filter.allAccounts")}
           </option>
-          {accounts.map((a: any) => (
+          {accounts.map((a) => (
             <option key={a.id} value={a.id}>
               {a.holder_name} ({a.alias})
             </option>

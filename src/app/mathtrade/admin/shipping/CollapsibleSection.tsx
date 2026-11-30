@@ -31,6 +31,7 @@ const CollapsibleSection = ({
   actions,
   defaultOpen,
   storageKey,
+  mountOnOpen = false,
   children,
 }: {
   title: ReactNode;
@@ -38,6 +39,7 @@ const CollapsibleSection = ({
   actions?: ReactNode;
   defaultOpen: boolean;
   storageKey?: string;
+  mountOnOpen?: boolean;
   children: ReactNode;
 }) => {
   const bodyId = useId();
@@ -48,6 +50,10 @@ const CollapsibleSection = ({
     setStored(readOpen(storageKey, defaultOpen));
   }, [storageKey, defaultOpen]);
   const open = stored ?? defaultOpen;
+  const [wasOpened, setWasOpened] = useState(false);
+  useEffect(() => {
+    if (open) setWasOpened(true);
+  }, [open]);
   const toggle = () => {
     setStored(!open);
     writeOpen(storageKey, !open);
@@ -83,7 +89,7 @@ const CollapsibleSection = ({
         {actions ? <div className="w-full sm:w-auto">{actions}</div> : null}
       </div>
       <div id={bodyId} hidden={!open} className="mt-2">
-        {children}
+        {mountOnOpen && !wasOpened ? null : children}
       </div>
     </section>
   );
