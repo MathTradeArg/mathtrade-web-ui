@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useMemo, useState } from "react";
 import useFetch from "@/hooks/useFetch";
+import { createCallMarker } from "../callMarker";
 import { pickLastError, type AccountCall } from "./accountErrors";
 
 export type ContributionAccount = {
@@ -20,7 +21,7 @@ const useContributionAccounts = (mathtradeId: number, onChanged?: () => void) =>
   // every render makes its autoLoad effect refetch in a loop.
   const urlParams = useMemo(() => [mathtradeId], [mathtradeId]);
   const [lastCall, setLastCall] = useState<AccountCall>("list");
-  const markCall = useCallback((call: AccountCall) => () => setLastCall(call), []);
+  const markCall = useMemo(() => createCallMarker<AccountCall>(setLastCall), []);
 
   const [loadAccounts, accounts, loading, errorList] = useFetch({
     endpoint: "GET_CONTRIBUTION_ACCOUNTS",

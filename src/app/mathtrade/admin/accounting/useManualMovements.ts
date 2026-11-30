@@ -1,19 +1,21 @@
 "use client";
 import { useCallback, useMemo, useState } from "react";
 import useFetch from "@/hooks/useFetch";
+import { createCallMarker } from "./callMarker";
 import type { ManualMovement, ManualMovementPayload } from "./types";
 
 const useManualMovements = (mathtradeId: number, onChanged?: () => void) => {
   const [editingId, setEditingId] = useState<number | "new" | null>(null);
   const urlParams = useMemo(() => [mathtradeId], [mathtradeId]);
   const [lastCall, setLastCall] = useState<"list" | "save" | "delete">("list");
+  const markCall = useMemo(() => createCallMarker<"list" | "save" | "delete">(setLastCall), []);
 
   const [load, movements, loading, errorList] = useFetch({
     endpoint: "GET_MANUAL_MOVEMENTS",
     urlParams,
     initialState: [],
     autoLoad: true,
-    beforeLoad: () => setLastCall("list"),
+    beforeLoad: markCall("list"),
   });
 
   const afterChange = useCallback(() => {
@@ -26,21 +28,21 @@ const useManualMovements = (mathtradeId: number, onChanged?: () => void) => {
     endpoint: "POST_MANUAL_MOVEMENT",
     method: "POST",
     urlParams,
-    beforeLoad: () => setLastCall("save"),
+    beforeLoad: markCall("save"),
     afterLoad: afterChange,
   });
   const [update, , updating, errorUpdate] = useFetch({
     endpoint: "PATCH_MANUAL_MOVEMENT",
     method: "PATCH",
     urlParams,
-    beforeLoad: () => setLastCall("save"),
+    beforeLoad: markCall("save"),
     afterLoad: afterChange,
   });
   const [destroy, , deleting, errorDelete] = useFetch({
     endpoint: "DELETE_MANUAL_MOVEMENT",
     method: "DELETE",
     urlParams,
-    beforeLoad: () => setLastCall("delete"),
+    beforeLoad: markCall("delete"),
     afterLoad: afterChange,
   });
 
