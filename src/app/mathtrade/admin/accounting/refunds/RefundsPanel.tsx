@@ -10,6 +10,7 @@ import { AdminUserName } from "@/components/adminUserModal";
 import I18N, { getI18Ntext } from "@/i18n";
 import { DateIntlFormat } from "@/utils/dateUtils";
 import { formatAmount } from "@/utils/money";
+import { hasRefundsToMake, refundsToMakeCount } from "./refundCounts";
 import useRefunds, { isDonationRow, isMissingRefund, type RefundFilter } from "./useRefunds";
 import CollapsibleSection from "../../shipping/CollapsibleSection";
 import type { PaymentsSummary, RefundDonationRow, RefundListRow, RefundRow } from "../../shipping/types";
@@ -89,7 +90,7 @@ const RefundsPanel = ({
   const [marking, setMarking] = useState<RefundRow | null>(null);
   const [undoing, setUndoing] = useState<RefundRow | null>(null);
   const [undoingDonation, setUndoingDonation] = useState<RefundDonationRow | null>(null);
-  const noneDue = !!counts && counts.with_account + counts.missing === 0;
+  const noneDue = !!counts && !hasRefundsToMake(counts);
 
   return (
     <CollapsibleSection
@@ -99,7 +100,7 @@ const RefundsPanel = ({
           <I18N
             id="adminPayments.refunds.summary"
             values={[
-              counts.due_count,
+              refundsToMakeCount(counts),
               counts.with_account,
               counts.missing,
               counts.refunded,
