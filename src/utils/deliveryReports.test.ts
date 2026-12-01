@@ -2,6 +2,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  collectAllPages,
+  deliveryReportCode,
+  deliveryReportsFileName,
   nextReportToFetch,
   renderableReceived,
   openReportsByItem,
@@ -109,4 +112,54 @@ test("resolveReportTitle returns '' when no title is known, so no empty quotes a
   assert.equal(resolveReportTitle("", null), "");
   assert.equal(resolveReportTitle("", { item_title: "" }), "");
   assert.equal(resolveReportTitle(null, undefined), "");
+});
+
+test("collectAllPages follows every page in order", async () => {
+  const calls: number[] = [];
+  const pages = [
+    { results: [1, 2], next: "p2" },
+    { results: [3], next: "p3" },
+    { results: [4, 5], next: null },
+  ];
+  const all = await collectAllPages<number>(async (page) => {
+    calls.push(page);
+    return pages[page - 1];
+  });
+  assert.deepEqual(calls, [1, 2, 3]);
+  assert.deepEqual(all, [1, 2, 3, 4, 5]);
+});
+
+test("collectAllPages asks once when there is a single page", async () => {
+  let calls = 0;
+  const all = await collectAllPages<number>(async () => {
+    calls += 1;
+    return { results: [7], next: null };
+  });
+  assert.equal(calls, 1);
+  assert.deepEqual(all, [7]);
+});
+
+test("collectAllPages rejects on a failed page and stops", async () => {
+  const calls: number[] = [];
+  await assert.rejects(
+    collectAllPages<number>(async (page) => {
+      calls.push(page);
+      return page === 1 ? { results: [1], next: "p2" } : undefined;
+    }),
+    new Error("delivery-reports-page-failed")
+  );
+  assert.deepEqual(calls, [1, 2]);
+});
+
+test("deliveryReportsFileName names the status and the Buenos Aires day", () => {
+  const now = new Date("2026-12-02T01:30:00Z");
+  assert.equal(deliveryReportsFileName("open", now), "reportes-de-entrega_abiertos_2026-12-01.pdf");
+  assert.equal(deliveryReportsFileName("closed", now), "reportes-de-entrega_cerrados_2026-12-01.pdf");
+  assert.equal(deliveryReportsFileName(undefined, now), "reportes-de-entrega_todos_2026-12-01.pdf");
+});
+
+test("deliveryReportCode pads to 5 digits and falls back to a dash", () => {
+  assert.equal(deliveryReportCode({ trade_code: 12 }), "00012");
+  assert.equal(deliveryReportCode({ trade_code: null }), "-");
+  assert.equal(deliveryReportCode({}), "-");
 });
