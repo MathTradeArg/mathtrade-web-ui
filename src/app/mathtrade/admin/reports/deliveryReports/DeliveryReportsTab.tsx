@@ -11,6 +11,7 @@ import useFetch from "@/hooks/useFetch";
 import { PRIVATE_ROUTES } from "@/config/routes";
 import { normalizeString } from "@/utils/text";
 import { formatReportDate } from "@/utils/reportDate";
+import useDeliveryReportsPdf from "./useDeliveryReportsPdf";
 import DeliveryReportThread from "@/components/deliveryReport/thread";
 import {
   DELIVERY_REPORT_PARAM,
@@ -51,6 +52,7 @@ const DeliveryReportsTab = ({ tabs }: { tabs: ReactNode }) => {
   const reload = useCallback(() => setReloadValue((v) => v + 1), []);
   const [expanded, setExpanded] = useState<number | null>(null);
   const [closingId, setClosingId] = useState<number | null>(null);
+  const { download, exporting, failed } = useDeliveryReportsPdf();
 
   const params = useMemo(() => ({ status, page, page_size: PAGE_SIZE }), [status, page]);
   const [listLoaded, setListLoaded] = useState(false);
@@ -176,7 +178,18 @@ const DeliveryReportsTab = ({ tabs }: { tabs: ReactNode }) => {
                 <I18N id={key === "open" ? "deliveryReport.status.open" : "deliveryReport.status.closed"} />
               </button>
             ))}
+            <Button type="button" sm outline disabled={exporting} onClick={() => download(status)}>
+              <I18N id={exporting ? "deliveryReport.export.busy" : "deliveryReport.export.button"} />
+            </Button>
+            <Button type="button" sm outline disabled={exporting} onClick={() => download()}>
+              <I18N id="deliveryReport.export.all" />
+            </Button>
           </div>
+          {failed ? (
+            <p className="text-sm text-red-700 mb-3">
+              <I18N id="deliveryReport.export.error" />
+            </p>
+          ) : null}
           <input
             type="search"
             className="border border-line rounded-md p-2 text-sm w-full sm:w-80 mb-4"

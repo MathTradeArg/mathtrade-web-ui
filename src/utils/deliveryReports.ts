@@ -9,6 +9,7 @@ export type DeliveryReportPerson = {
   id: number;
   first_name: string;
   last_name: string;
+  username?: string;
 };
 
 export type DeliveryReportComment = {
@@ -26,6 +27,7 @@ export type DeliveryReportRow = {
   item_id: number | null;
   item_title: string;
   trade: number;
+  trade_code?: number | null;
   images: string[];
   comment: string;
   reporter: DeliveryReportPerson;
@@ -97,3 +99,34 @@ export const resolveReportTitle = (
   targetTitle?: string | null,
   report?: { item_title?: string | null } | null
 ): string => (targetTitle || "").trim() || (report?.item_title || "").trim();
+
+export type DeliveryReportStatus = "open" | "closed";
+
+type ReportsPage<T> = { results: T[]; next: string | null };
+
+export const collectAllPages = async <T>(
+  loadPage: (page: number) => Promise<ReportsPage<T> | undefined>
+): Promise<T[]> => {
+  const all: T[] = [];
+  for (let page = 1; ; page += 1) {
+    const data = await loadPage(page);
+    if (!data) throw new Error("delivery-reports-page-failed");
+    all.push(...data.results);
+    if (!data.next) return all;
+  }
+};
+
+const FILE_STATUS: Record<DeliveryReportStatus, string> = { open: "abiertos", closed: "cerrados" };
+
+export const deliveryReportsFileName = (
+  status: DeliveryReportStatus | undefined,
+  now: Date
+): string => {
+  const day = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Argentina/Buenos_Aires",
+  }).format(now);
+  return `reportes-de-entrega_${status ? FILE_STATUS[status] : "todos"}_${day}.pdf`;
+};
+
+export const deliveryReportCode = (row: { trade_code?: number | null }): string =>
+  row.trade_code == null ? "-" : String(row.trade_code).padStart(5, "0");
