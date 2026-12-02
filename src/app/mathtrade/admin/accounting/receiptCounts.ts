@@ -8,6 +8,6 @@ export const contributionSummaryValues = (counts: ReceiptCounts | undefined) => 
 
 export const remitoSummaryValues = (counts: ReceiptCounts | undefined) => {
   if (!counts) return null;
-  const { pending, approved, rejected } = counts.remitos;
-  return [pending, approved, rejected];
+  const { pending, approved, rejected, missing } = counts.remitos;
+  return missing === undefined ? [pending, approved, rejected] : [pending, approved, rejected, missing];
 };

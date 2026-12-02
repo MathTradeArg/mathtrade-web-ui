@@ -74,7 +74,14 @@ const Approvals = ({
         title={<I18N id="adminRemitos.receipts.title" />}
         summary={
           remitoValues ? (
-            <I18N id="adminAccounting.approvals.remitos.summary" values={remitoValues} />
+            <I18N
+              id={
+                remitoValues.length > 3
+                  ? "adminAccounting.approvals.remitos.summaryWithMissing"
+                  : "adminAccounting.approvals.remitos.summary"
+              }
+              values={remitoValues}
+            />
           ) : null
         }
         defaultOpen={false}

@@ -1768,6 +1768,7 @@
   "adminAccounting.approvals.contributions": "Aportes de inscripción",
   "adminAccounting.approvals.contributions.summary": "$$$ pendientes · $$$ aprobados · $$$ rechazados · $$$ sin comprobante",
   "adminAccounting.approvals.remitos.summary": "$$$ pendientes · $$$ aprobados · $$$ rechazados",
+  "adminAccounting.approvals.remitos.summaryWithMissing": "$$$ pendientes · $$$ aprobados · $$$ rechazados · $$$ sin comprobante",
   "adminAccounting.income.title": "Ingresos",
   "adminAccounting.income.contributions": "Aportes de inscripción",
   "adminAccounting.income.payments": "Mis pagos",
