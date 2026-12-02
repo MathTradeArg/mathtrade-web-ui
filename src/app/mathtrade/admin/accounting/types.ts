@@ -12,7 +12,7 @@ export type AccountBreakdown = {
 
 export type ReceiptCounts = {
   contributions: { pending: number; approved: number; rejected: number; missing: number };
-  remitos: { pending: number; approved: number; rejected: number };
+  remitos: { pending: number; approved: number; rejected: number; missing?: number };
 };
 
 export type AccountingSummaryData = {
