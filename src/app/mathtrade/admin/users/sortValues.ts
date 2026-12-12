@@ -1,3 +1,4 @@
+import { sanctionSortValue } from "@/utils/sanctions";
 import type { SortValues } from "@/components/sortableTable";
 import type { AdminUserRow, SortKey } from "./useAdminUsers";
 
@@ -23,6 +24,7 @@ export const ADMIN_SORT_VALUES: SortValues<AdminUserRow, SortKey> = {
   referring: (row) => row.referring || null,
   copies: readyCopies, // ties broken by total in adminTieBreak
   status: (row) => STATUS_ORDER[row.contribution_status],
+  sanctions: sanctionSortValue,
   flags: flagCount,
 };
 

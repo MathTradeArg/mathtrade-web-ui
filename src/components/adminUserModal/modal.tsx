@@ -18,6 +18,7 @@ import { useStore } from "@/store";
 import { readyCopies } from "@/app/mathtrade/admin/users/sortValues";
 import Copies from "@/app/mathtrade/admin/users/copies";
 import AdminUserItems from "./items";
+import AdminUserSanctions from "./sanctions";
 import NewUserBadge from "./newUserBadge";
 
 const STATUS_COLORS: Record<AdminUserRow["contribution_status"], string> = {
@@ -187,6 +188,7 @@ const Detail = ({
           "-"
         )}
       </Row>
+      <AdminUserSanctions userId={user.user_id} onChanged={notifyAdminUsersChanged} />
       {showItems ? (
         <div className="mt-4">
           <h4 className="text-card-title mb-1 text-ink">
