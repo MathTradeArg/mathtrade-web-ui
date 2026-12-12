@@ -76,6 +76,12 @@ export const syntheticLabels: GroupedReportsLabels = {
   comment: "Comentario",
   comments: "Comentarios posteriores",
   photo: "Foto",
+  originalPublication: "Publicacion original",
+  ownerComment: "Comentario del dueño",
+  boxCondition: "Caja",
+  componentsCondition: "Componentes",
+  boxStatus: { MB: "Muy bueno", BU: "Bastante usado", NO: "Sin caja", CP: "Revisar" },
+  componentStatus: { MB: "Muy bueno", BU: "Bastante usado", CP: "Revisar" },
   role: { reporter: "reportante", reported: "reportado", owner: "dueño", staff: "staff" },
 };
 
@@ -124,6 +130,12 @@ const report = (
   comments: comments(options.comments, id, options.long),
 });
 
+const ELEMENT_NAMES = [
+  "Descent: Journeys in the Dark (Second Edition) (2016)",
+  "Valyndra Lieutenant Pack (2013)",
+  "Labyrinth of Ruin (2017)",
+];
+
 const group = (
   itemId: number,
   options: { itemPhotos: number; reports: number; photos: number; comments: number; long: boolean; commentParagraphs: number }
@@ -136,6 +148,14 @@ const group = (
     games: ["Descent: Journeys in the Dark (Second Edition) (2016)", "Valyndra Lieutenant Pack (2013)"],
     owner: person(itemId),
     photos: photoUrls(`item-${itemId}`, options.itemPhotos),
+    elements: ELEMENT_NAMES.slice(0, 1 + (itemId % 3)).map((name, elementIndex) => ({
+      name,
+      thumbnail: null,
+      box_status: ["MB", "BU", "NO"][(itemId + elementIndex) % 3],
+      component_status: ["MB", "BU", "CP"][(itemId + elementIndex) % 3],
+      comment: elementIndex === 0 ? paragraphs(2 + (itemId % 4), itemId) : "",
+      photos: photoUrls(`element-${itemId}-${elementIndex}`, options.itemPhotos + (elementIndex === 0 ? 0 : 2)),
+    })),
   },
   deleted_title: null,
   delivery_reports: Array.from({ length: options.reports }, (_, index) =>
@@ -184,7 +204,7 @@ export const syntheticEmbedded = (people: GroupedReportsPerson[]) => {
   ];
   const urls = people.flatMap((entry) =>
     entry.groups.flatMap((entryGroup) => [
-      ...(entryGroup.item?.photos ?? []),
+      ...(entryGroup.item?.elements.flatMap((element) => element.photos) ?? []),
       ...[...entryGroup.item_reports, ...entryGroup.delivery_reports].flatMap((entryReport) => entryReport.photos),
     ])
   );

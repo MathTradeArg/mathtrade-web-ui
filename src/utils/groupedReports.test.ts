@@ -3,6 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   chunkPhotos,
+  collectPhotoUrls,
+  commentParagraphs,
   groupFileName,
   groupTitle,
   isEmbeddableImage,
@@ -18,7 +20,7 @@ const group = (over: Partial<GroupedReportGroup>): GroupedReportGroup => ({
   item_id: 1,
   kind: "item",
   status: "open",
-  item: { title: "Catan", games: ["Catan"], owner: { name: "A B", username: "ab" }, photos: [] },
+  item: { title: "Catan", games: ["Catan"], owner: { name: "A B", username: "ab" }, photos: [], elements: [] },
   deleted_title: null,
   delivery_reports: [],
   item_reports: [],
@@ -105,4 +107,48 @@ test("chunkPhotos splits photos into rows of at most five", () => {
   assert.deepEqual(chunkPhotos(urls), [["a", "b", "c", "d", "e"], ["f", "g"]]);
   assert.deepEqual(chunkPhotos([]), []);
   assert.deepEqual(chunkPhotos(urls, 3), [["a", "b", "c"], ["d", "e", "f"], ["g"]]);
+});
+
+test("collectPhotoUrls gathers element photos and report photos once, without the flat publication row", () => {
+  const entry = (photos: string[]) => ({
+    id: 1,
+    type: "delivery" as const,
+    status: "open" as const,
+    created: "2026-12-01T10:00:00Z",
+    closed_at: null,
+    comment: "",
+    photos,
+    reporter: null,
+    reported: null,
+    source: "web",
+    box_number: null,
+    comments: [],
+  });
+  const element = (photos: string[]) => ({
+    name: "Catan",
+    thumbnail: null,
+    box_status: "MB",
+    component_status: "MB",
+    comment: "",
+    photos,
+  });
+  const withItem = group({
+    item: {
+      title: "Catan",
+      games: ["Catan"],
+      owner: null,
+      photos: ["https://p/flat.jpg"],
+      elements: [element(["https://p/a.jpg", "https://p/b.jpg"]), element(["https://p/a.jpg"])],
+    },
+    delivery_reports: [entry(["https://p/r.jpg", "https://p/a.jpg"])],
+  });
+  const orphan = group({ kind: "orphan", item: null, item_id: null });
+  const urls = collectPhotoUrls([person("A", "open", [withItem, orphan])]);
+  assert.deepEqual(urls.sort(), ["https://p/a.jpg", "https://p/b.jpg", "https://p/r.jpg"]);
+});
+
+test("commentParagraphs splits on line breaks, trims and drops empty lines", () => {
+  assert.deepEqual(commentParagraphs("uno\n\n  dos  \r\ntres\n"), ["uno", "dos", "tres"]);
+  assert.deepEqual(commentParagraphs(""), []);
+  assert.deepEqual(commentParagraphs("   \n "), []);
 });

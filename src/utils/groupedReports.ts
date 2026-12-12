@@ -22,11 +22,21 @@ export type GroupedReportEntry = {
   comments: GroupedReportComment[];
 };
 
+export type GroupedReportElement = {
+  name: string;
+  thumbnail: string | null;
+  box_status: string;
+  component_status: string;
+  comment: string;
+  photos: string[];
+};
+
 export type GroupedReportItem = {
   title: string;
   games: string[];
   owner: GroupedReportPerson | null;
   photos: string[];
+  elements: GroupedReportElement[];
 };
 
 export type GroupedReportGroup = {
@@ -99,3 +109,22 @@ export const chunkPhotos = (urls: string[], perRow = PHOTOS_PER_ROW) =>
   Array.from({ length: Math.ceil(urls.length / perRow) }, (_, row) =>
     urls.slice(row * perRow, (row + 1) * perRow)
   );
+
+export const collectPhotoUrls = (people: GroupedReportsPerson[]) => {
+  const urls = new Set<string>();
+  people.forEach((entry) =>
+    entry.groups.forEach((group) => {
+      group.item?.elements.forEach((element) => element.photos.forEach((url) => urls.add(url)));
+      [...group.item_reports, ...group.delivery_reports].forEach((report) =>
+        report.photos.forEach((url) => urls.add(url))
+      );
+    })
+  );
+  return Array.from(urls);
+};
+
+export const commentParagraphs = (comment: string) =>
+  comment
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);

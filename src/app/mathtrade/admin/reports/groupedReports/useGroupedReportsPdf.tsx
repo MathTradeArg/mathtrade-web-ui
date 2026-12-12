@@ -4,6 +4,7 @@ import useFetch from "@/hooks/useFetch";
 import { useStore } from "@/store";
 import { getI18Ntext } from "@/i18n";
 import {
+  collectPhotoUrls,
   groupFileName,
   isEmbeddableImage,
   optimizedPhotoUrl,
@@ -12,6 +13,9 @@ import {
 import type { GroupedReportsLabels } from "./GroupedReportsDoc";
 
 const PHOTO_CONCURRENCY = 6;
+
+const statusLabels = (prefix: string, keys: string[]) =>
+  Object.fromEntries(keys.map((key) => [key, getI18Ntext(`${prefix}.${key}`)]));
 
 const reportLabels = (): GroupedReportsLabels => ({
   title: getI18Ntext("reports.groupedPdf.title"),
@@ -33,6 +37,12 @@ const reportLabels = (): GroupedReportsLabels => ({
   comment: getI18Ntext("reports.groupedPdf.comment"),
   comments: getI18Ntext("reports.groupedPdf.comments"),
   photo: getI18Ntext("reports.groupedPdf.photo"),
+  originalPublication: getI18Ntext("reports.groupedPdf.originalPublication"),
+  ownerComment: getI18Ntext("reports.groupedPdf.ownerComment"),
+  boxCondition: getI18Ntext("status.label.box"),
+  componentsCondition: getI18Ntext("status.label.components"),
+  boxStatus: statusLabels("statusType.box", ["MB", "BU", "NO", "CP"]),
+  componentStatus: statusLabels("statusType.components", ["MB", "BU", "CP"]),
   role: {
     reporter: getI18Ntext("reports.groupedPdf.role.reporter"),
     reported: getI18Ntext("reports.groupedPdf.role.reported"),
@@ -68,19 +78,6 @@ const embedPhoto = async (url: string): Promise<string | null> => {
   } catch {
     return null;
   }
-};
-
-const collectPhotoUrls = (people: GroupedReportsPerson[]) => {
-  const urls = new Set<string>();
-  people.forEach((entry) =>
-    entry.groups.forEach((group) => {
-      group.item?.photos.forEach((url) => urls.add(url));
-      [...group.item_reports, ...group.delivery_reports].forEach((report) =>
-        report.photos.forEach((url) => urls.add(url))
-      );
-    })
-  );
-  return Array.from(urls);
 };
 
 const embedPhotos = async (urls: string[]) => {
