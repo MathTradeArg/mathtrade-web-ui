@@ -12,6 +12,8 @@ import Button from "@/components/button";
 import Alink from "@/components/link";
 import { Suspense } from "react";
 import RecaptchaNotice from "@/components/recaptchaNotice";
+import BannedNotice from "@/components/bannedNotice";
+import { useBanNotice } from "@/store/banNotice";
 // import AllMessage from "@/components/allMessage";
 
 const pausedSite = process.env.PAUSED_SITE;
@@ -26,11 +28,15 @@ const SignInContent = () => {
     changePasswordRequiredToken,
     old_password,
   } = useSignIn();
+  const ban = useBanNotice((state) => state.ban);
+  const clearBan = useBanNotice((state) => state.clearBan);
 
   return (
     <div>
       {/* <AllMessage /> */}
-      {changePasswordRequiredToken ? (
+      {ban ? (
+        <BannedNotice ban={ban} onBack={clearBan} />
+      ) : changePasswordRequiredToken ? (
         <ChangePassword
           setChangePasswordRequiredToken={setChangePasswordRequiredToken}
           token={changePasswordRequiredToken}
