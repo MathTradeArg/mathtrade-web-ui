@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Document, Image as PdfImage, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { formatReportDate } from "@/utils/reportDate";
 import {
+  chunkPhotos,
   groupTitle,
   personTitle,
   photoSource,
@@ -48,8 +49,9 @@ const styles = StyleSheet.create({
   subheading: { fontFamily: "Helvetica-Bold", marginTop: 4, marginBottom: 2 },
   line: { marginBottom: 2 },
   link: { color: "#1d4ed8", marginBottom: 2 },
-  photos: { flexDirection: "row", flexWrap: "wrap", marginTop: 4, marginBottom: 4 },
-  photo: { width: 110, height: 110, objectFit: "cover", marginRight: 6, marginBottom: 6 },
+  photos: { marginTop: 4, marginBottom: 4 },
+  photoRow: { flexDirection: "row", height: 116 },
+  photo: { width: 110, height: 110, objectFit: "cover", marginRight: 6 },
 });
 
 const person = (value: GroupedReportPerson | null) => (value ? personTitle(value) : "");
@@ -62,20 +64,26 @@ const Photos = ({
   urls: string[];
   embedded: Record<string, string>;
   label: string;
-}) => (
-  <View style={styles.photos}>
-    {urls.map((url, index) => {
-      const source = photoSource(url, Boolean(embedded[url]));
-      return source.type === "image" ? (
-        <PdfImage key={`${url}-${index}`} src={embedded[url]} style={styles.photo} />
-      ) : (
+}) => {
+  const images = urls.filter((url) => photoSource(url, Boolean(embedded[url])).type === "image");
+  const links = urls.filter((url) => photoSource(url, Boolean(embedded[url])).type === "link");
+  return (
+    <View style={styles.photos}>
+      {chunkPhotos(images).map((row, rowIndex) => (
+        <View key={rowIndex} style={styles.photoRow} wrap={false}>
+          {row.map((url, index) => (
+            <PdfImage key={`${url}-${index}`} src={embedded[url]} style={styles.photo} />
+          ))}
+        </View>
+      ))}
+      {links.map((url, index) => (
         <Link key={`${url}-${index}`} src={url} style={styles.link}>
-          {label} {index + 1}: {url}
+          {label} {urls.indexOf(url) + 1}: {url}
         </Link>
-      );
-    })}
-  </View>
-);
+      ))}
+    </View>
+  );
+};
 
 const Report = ({
   report,

@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  chunkPhotos,
   groupFileName,
   groupTitle,
   isEmbeddableImage,
@@ -97,4 +98,11 @@ test("groupFileName uses the Buenos Aires day", () => {
     groupFileName(new Date("2026-12-13T01:00:00Z")),
     "reportes-por-publicacion_2026-12-12.pdf"
   );
+});
+
+test("chunkPhotos splits photos into rows of at most five", () => {
+  const urls = ["a", "b", "c", "d", "e", "f", "g"];
+  assert.deepEqual(chunkPhotos(urls), [["a", "b", "c", "d", "e"], ["f", "g"]]);
+  assert.deepEqual(chunkPhotos([]), []);
+  assert.deepEqual(chunkPhotos(urls, 3), [["a", "b", "c"], ["d", "e", "f"], ["g"]]);
 });
