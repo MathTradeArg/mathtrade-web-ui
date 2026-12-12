@@ -20,6 +20,7 @@ import { PageContext } from "@/context/page";
 import { useStore } from "@/store";
 import Tabs from "@/components/tabs";
 import DeliveryReportsTab from "./deliveryReports/DeliveryReportsTab";
+import GroupedReportsButton from "./groupedReports/GroupedReportsButton";
 import { DELIVERY_REPORT_PARAM } from "@/utils/deliveryReports";
 import { isInternal, type Person, type ReportRow } from "./reportTypes";
 import useReportFilters, { STATUSES, type Shared, type Source } from "./useReportFilters";
@@ -624,12 +625,15 @@ const AdminReportsPage = () => {
   }, []);
   if (tab === null) return null;
   const tabs = (
-    <Tabs
-      list={["adminReports.tab.items", "adminReports.tab.deliveries"]}
-      value={tab}
-      onChange={setTab}
-      toLeft
-    />
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <Tabs
+        list={["adminReports.tab.items", "adminReports.tab.deliveries"]}
+        value={tab}
+        onChange={setTab}
+        toLeft
+      />
+      <GroupedReportsButton />
+    </div>
   );
   return tab === 0 ? <ItemReportsView tabs={tabs} /> : <DeliveryReportsTab tabs={tabs} />;
 };
