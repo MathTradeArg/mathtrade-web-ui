@@ -26,6 +26,31 @@ export type SanctionIndicator = {
   ban: BanIndicator | null;
 };
 
+export type SanctionCounts = SanctionSummary & {
+  lifted_count: number;
+  expired_count: number;
+};
+
+export type SanctionedUserRow = SanctionCounts & {
+  user_id: number;
+  username: string;
+  first_name: string;
+  last_name: string;
+  bgg_user: string | null;
+};
+
+export type SanctionedState = "active" | "expired" | "lifted";
+
+export type SearchedUser = {
+  id: number;
+  username: string;
+  first_name: string;
+  last_name: string;
+  bgg_user: string | null;
+};
+
+export const USER_SEARCH_MIN_LENGTH = 3;
+
 export type AdminSanction = {
   id: number;
   kind: SanctionKind;
@@ -100,6 +125,18 @@ export const banEndsLabel = (ban: BanIndicator): { id: string; values: (string |
     };
   }
   return { id: "adminUsers.sanctions.ban.open", values: [] };
+};
+
+export const sanctionedState = (row: SanctionCounts): SanctionedState => {
+  if (row.ban || (row.warnings_count ?? 0) > 0) return "active";
+  return row.expired_count > 0 ? "expired" : "lifted";
+};
+
+export const sanctionedKinds = (row: SanctionCounts): SanctionKind[] => {
+  const kinds: SanctionKind[] = [];
+  if (row.ban) kinds.push("ban");
+  if ((row.warnings_count ?? 0) > 0) kinds.push("warning");
+  return kinds;
 };
 
 export const buildSanctionPayload = (
