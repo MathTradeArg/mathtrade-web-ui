@@ -2605,6 +2605,8 @@
   "reports.groupedPdf.comment": "Comentario",
   "reports.groupedPdf.comments": "Comentarios posteriores",
   "reports.groupedPdf.photo": "Foto",
+  "reports.groupedPdf.originalPublication": "Publicación original",
+  "reports.groupedPdf.ownerComment": "Comentario del dueño",
   "reports.groupedPdf.role.reporter": "reportante",
   "reports.groupedPdf.role.reported": "reportado",
   "reports.groupedPdf.role.owner": "dueño",
