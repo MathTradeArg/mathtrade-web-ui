@@ -31,7 +31,12 @@ test("a ban with an end edition says until when", () => {
     ...clean,
     ban: { reason: "Insultos", ends: { id: 9, name: "MT 9" }, permanent: false },
   });
-  assert.deepEqual(indicator.ban, { kind: "until", endsName: "MT 9", reason: "Insultos" });
+  assert.deepEqual(indicator.ban, {
+    kind: "until",
+    endsName: "MT 9",
+    remaining: null,
+    reason: "Insultos",
+  });
 });
 
 test("a permanent ban has no end", () => {
@@ -39,10 +44,32 @@ test("a permanent ban has no end", () => {
     ...clean,
     ban: { reason: "Estafa", ends: null, permanent: true },
   });
-  assert.deepEqual(indicator.ban, { kind: "permanent", endsName: null, reason: "Estafa" });
+  assert.deepEqual(indicator.ban, {
+    kind: "permanent",
+    endsName: null,
+    remaining: null,
+    reason: "Estafa",
+  });
 });
 
-test("a timed ban whose end edition does not exist yet is open", () => {
+test("a timed ban whose end edition does not exist yet shows the remaining editions", () => {
+  const indicator = sanctionIndicator({
+    ...clean,
+    ban: { reason: "Motivo", ends: null, permanent: false, remaining_editions: 2 },
+  });
+  assert.equal(indicator.ban?.kind, "remaining");
+  assert.equal(indicator.ban?.remaining, 2);
+});
+
+test("a timed ban with an end edition keeps the end even when remaining is known", () => {
+  const indicator = sanctionIndicator({
+    ...clean,
+    ban: { reason: "", ends: { id: 9, name: "MT 9" }, permanent: false, remaining_editions: 1 },
+  });
+  assert.equal(indicator.ban?.kind, "until");
+});
+
+test("a timed ban without end nor remaining count is open", () => {
   const indicator = sanctionIndicator({
     ...clean,
     ban: { reason: "Motivo", ends: null, permanent: false },
@@ -74,15 +101,24 @@ test("sort value ranks permanent bans over timed bans over warnings", () => {
 });
 
 test("banEndsLabel picks the label key and values", () => {
-  assert.deepEqual(banEndsLabel({ kind: "permanent", endsName: null, reason: "" }), {
+  const base = { endsName: null, remaining: null, reason: "" };
+  assert.deepEqual(banEndsLabel({ ...base, kind: "remaining", remaining: 1 }), {
+    id: "adminUsers.sanctions.ban.remaining.one",
+    values: [1],
+  });
+  assert.deepEqual(banEndsLabel({ ...base, kind: "remaining", remaining: 3 }), {
+    id: "adminUsers.sanctions.ban.remaining.many",
+    values: [3],
+  });
+  assert.deepEqual(banEndsLabel({ kind: "permanent", endsName: null, remaining: null, reason: "" }), {
     id: "adminUsers.sanctions.ban.permanent",
     values: [],
   });
-  assert.deepEqual(banEndsLabel({ kind: "until", endsName: "MT 9", reason: "" }), {
+  assert.deepEqual(banEndsLabel({ kind: "until", endsName: "MT 9", remaining: null, reason: "" }), {
     id: "adminUsers.sanctions.ban.until",
     values: ["MT 9"],
   });
-  assert.deepEqual(banEndsLabel({ kind: "open", endsName: null, reason: "" }), {
+  assert.deepEqual(banEndsLabel({ kind: "open", endsName: null, remaining: null, reason: "" }), {
     id: "adminUsers.sanctions.ban.open",
     values: [],
   });

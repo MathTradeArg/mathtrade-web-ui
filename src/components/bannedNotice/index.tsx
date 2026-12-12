@@ -2,10 +2,10 @@
 import Icon from "@/components/icon";
 import Button from "@/components/button";
 import I18N from "@/i18n";
-import { banNoticeUntil, type BanPayload } from "@/utils/banNotice";
+import { banNoticeLines, type BanPayload } from "@/utils/banNotice";
 
 const BannedNotice = ({ ban, onBack }: { ban: BanPayload; onBack: () => void }) => {
-  const until = banNoticeUntil(ban);
+  const lines = banNoticeLines(ban);
 
   return (
     <div className="text-center" role="alert">
@@ -21,9 +21,13 @@ const BannedNotice = ({ ban, onBack }: { ban: BanPayload; onBack: () => void }) 
           <p className="text-ink break-words whitespace-pre-line">{ban.reason}</p>
         </div>
       ) : null}
-      <p className="text-ink font-semibold mb-5 text-balance">
-        <I18N id={until.id} values={until.values} />
-      </p>
+      <div className="text-ink font-semibold mb-5 text-balance">
+        {lines.map((line) => (
+          <p key={line.id}>
+            <I18N id={line.id} values={line.values} />
+          </p>
+        ))}
+      </div>
       <Button type="button" outline sm color="secondary" onClick={onBack}>
         <I18N id="banNotice.back" />
       </Button>

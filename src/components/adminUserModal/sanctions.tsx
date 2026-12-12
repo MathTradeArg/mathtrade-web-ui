@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import clsx from "clsx";
 import Button from "@/components/button";
 import ConfirmModal from "@/components/confirmModal";
@@ -229,20 +229,21 @@ const AdminUserSanctions = ({
   userId: number;
   onChanged: () => void;
 }) => {
+  const userUrlParams = useMemo(() => [userId], [userId]);
   const [loadHistory, history, loading, loadError] = useFetch({
     endpoint: "ADMIN_GET_USER_SANCTIONS",
-    urlParams: [userId],
+    urlParams: userUrlParams,
     autoLoad: true,
   });
   const [create, , creating, createError] = useFetch({
     endpoint: "POST_ADMIN_USER_SANCTION",
     method: "POST",
-    urlParams: [userId],
+    urlParams: userUrlParams,
   });
   const [lift, , lifting, liftError] = useFetch({
     endpoint: "POST_ADMIN_USER_SANCTION_LIFT",
     method: "POST",
-    urlParams: [userId],
+    urlParams: userUrlParams,
   });
   const [adding, setAdding] = useState(false);
   const [formKey, setFormKey] = useState(0);
