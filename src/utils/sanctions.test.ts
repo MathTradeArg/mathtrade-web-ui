@@ -5,6 +5,8 @@ import {
   banEndsLabel,
   buildSanctionPayload,
   sanctionIndicator,
+  sanctionedState,
+  sanctionedKinds,
   sanctionSortValue,
   type SanctionSummary,
 } from "./sanctions.ts";
@@ -175,4 +177,23 @@ test("the reason is required and a timed ban needs a positive whole number", () 
       editions
     );
   }
+});
+
+const counts = { warnings_count: 0, last_warning_reason: null, ban: null, lifted_count: 0, expired_count: 0 };
+const activeBan = { reason: "x", ends: null, permanent: true };
+
+test("a sanctioned user is vigente with an active ban or warning", () => {
+  assert.equal(sanctionedState({ ...counts, ban: activeBan }), "active");
+  assert.equal(sanctionedState({ ...counts, warnings_count: 1 }), "active");
+});
+
+test("without active sanctions the state is vencida, else levantada", () => {
+  assert.equal(sanctionedState({ ...counts, expired_count: 1, lifted_count: 1 }), "expired");
+  assert.equal(sanctionedState({ ...counts, lifted_count: 2 }), "lifted");
+});
+
+test("kinds list ban before warning and none when nothing is active", () => {
+  assert.deepEqual(sanctionedKinds({ ...counts, ban: activeBan, warnings_count: 2 }), ["ban", "warning"]);
+  assert.deepEqual(sanctionedKinds({ ...counts, warnings_count: 1 }), ["warning"]);
+  assert.deepEqual(sanctionedKinds(counts), []);
 });

@@ -18,6 +18,8 @@ import { readyCopies } from "./sortValues";
 import { banEndsLabel, sanctionIndicator } from "@/utils/sanctions";
 import SortableTh from "@/components/sortableTable/sortableTh";
 import Copies from "./copies";
+import Tabs from "@/components/tabs";
+import SanctionsTab from "./sanctionsTab";
 import { AdminUserName, useAdminUser } from "@/components/adminUserModal";
 
 const selectClass =
@@ -150,6 +152,7 @@ const AdminUsersPage = () => {
     method: "POST",
   });
   const [confirming, setConfirming] = useState<AdminUserRow | null>(null);
+  const [tab, setTab] = useState(0);
 
   const onReinstate = async (userId: number) => {
     const updated = await reinstate({ urlParams: [mathtradeId, userId] });
@@ -176,6 +179,15 @@ const AdminUsersPage = () => {
             </Button>
           </div>
 
+          <Tabs
+            list={["adminUsers.tab.members", "adminUsers.tab.sanctions"]}
+            value={tab}
+            onChange={(k) => setTab(k ?? 0)}
+          />
+
+          {tab === 1 ? <SanctionsTab /> : null}
+
+          <div className={clsx({ hidden: tab !== 0 })}>
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <button
               type="button"
@@ -409,6 +421,7 @@ const AdminUsersPage = () => {
               </table>
             </div>
           ) : null}
+          </div>
         </div>
       </SectionCommon>
       <ConfirmModal

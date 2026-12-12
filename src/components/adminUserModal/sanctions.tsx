@@ -220,14 +220,16 @@ const SanctionForm = ({
 };
 
 /* Admin-only: history and form of a user's sanctions
- * (admin-users/<user_id>/sanctions/). onChanged runs after a create or a lift
+ * (admin-users/users/<user_id>/sanctions/, any user). onChanged runs after a create or a lift
  * so the Usuarios list refreshes its indicator. */
 const AdminUserSanctions = ({
   userId,
   onChanged,
+  startAdding = false,
 }: {
   userId: number;
   onChanged: () => void;
+  startAdding?: boolean;
 }) => {
   const userUrlParams = useMemo(() => [userId], [userId]);
   const [loadHistory, history, loading, loadError] = useFetch({
@@ -245,7 +247,7 @@ const AdminUserSanctions = ({
     method: "POST",
     urlParams: userUrlParams,
   });
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(startAdding);
   const [formKey, setFormKey] = useState(0);
   const [liftTarget, setLiftTarget] = useState<AdminSanction | null>(null);
 
@@ -255,8 +257,8 @@ const AdminUserSanctions = ({
   }, [loadHistory, onChanged]);
 
   useEffect(() => {
-    setAdding(false);
-  }, [userId]);
+    setAdding(startAdding);
+  }, [userId, startAdding]);
 
   const onSubmit = async (
     values: SanctionFormValues,
