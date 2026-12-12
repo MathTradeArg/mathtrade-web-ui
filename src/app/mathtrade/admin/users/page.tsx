@@ -15,6 +15,7 @@ import { PRIVATE_ROUTES } from "@/config/routes";
 import { whatsappLink } from "@/utils/whatsapp";
 import useAdminUsers, { AdminUserRow, SortKey } from "./useAdminUsers";
 import { readyCopies } from "./sortValues";
+import { banEndsLabel, sanctionIndicator } from "@/utils/sanctions";
 import SortableTh from "@/components/sortableTable/sortableTh";
 import Copies from "./copies";
 import { AdminUserName, useAdminUser } from "@/components/adminUserModal";
@@ -43,12 +44,53 @@ const COLUMNS: { key: SortKey; className: string }[] = [
   { key: "referring", className: "py-2 pr-4" },
   { key: "copies", className: "py-2 pr-4 text-right" },
   { key: "status", className: "py-2 pr-4" },
+  { key: "sanctions", className: "py-2 pr-4" },
   { key: "flags", className: "py-2" },
 ];
 
 const tgLink = (telegram: string) => `https://t.me/${telegram.replace(/^@/, "")}`;
 
 const hasNoContact = (row: AdminUserRow) => !row.whatsapp && !row.telegram;
+
+const banText = (row: AdminUserRow) => {
+  const { ban } = sanctionIndicator(row);
+  if (!ban) return "";
+  const { id, values } = banEndsLabel(ban);
+  return getI18Ntext(id, values);
+};
+
+const SanctionsCell = ({ row }: { row: AdminUserRow }) => {
+  const { warnings, lastReason, ban } = sanctionIndicator(row);
+  if (!warnings && !ban) return <>-</>;
+  return (
+    <div className="flex flex-col items-start gap-1">
+      {ban ? (
+        <span
+          title={ban.reason}
+          className="inline-block rounded-md text-xs font-semibold px-2 py-0.5 bg-red-100 text-red-800"
+        >
+          {banText(row)}
+        </span>
+      ) : null}
+      {warnings ? (
+        <span
+          title={lastReason ?? ""}
+          className="inline-block rounded-md text-xs font-semibold px-2 py-0.5 bg-amber-100 text-amber-800 whitespace-nowrap"
+        >
+          <I18N
+            id={warnings === 1 ? "adminUsers.sanctions.warnings.one" : "adminUsers.sanctions.warnings"}
+            values={[warnings]}
+          />
+        </span>
+      ) : null}
+      {warnings && lastReason ? (
+        <span className="text-xs text-gray-500 max-w-[16rem] truncate" title={lastReason}>
+          {lastReason}
+        </span>
+      ) : null}
+    </div>
+  );
+};
 
 // Flat rows for the Excel download: what is on screen, with the filters and sort applied.
 const toExport = (list: AdminUserRow[]) =>
@@ -68,6 +110,9 @@ const toExport = (list: AdminUserRow[]) =>
     "Ejemplares listos": readyCopies(row),
     "Ejemplares cargados": row.copies,
     Aporte: getI18Ntext(`adminUsers.status.${row.contribution_status}`),
+    [getI18Ntext("adminUsers.sanctions.export.warnings")]: sanctionIndicator(row).warnings,
+    [getI18Ntext("adminUsers.sanctions.export.lastWarning")]: row.last_warning_reason || "",
+    [getI18Ntext("adminUsers.sanctions.export.ban")]: banText(row),
     Autoexcluido: row.self_excluded ? "Sí" : "No",
     "Baja por aporte": row.unpaid_removed_at ? "Sí" : "No",
     Confirmó: row.commitment ? "Sí" : "No",
@@ -325,6 +370,9 @@ const AdminUsersPage = () => {
                         >
                           <I18N id={`adminUsers.status.${row.contribution_status}`} />
                         </span>
+                      </td>
+                      <td className="py-2 pr-4">
+                        <SanctionsCell row={row} />
                       </td>
                       <td className="py-2 text-xs">
                         <div className="flex flex-wrap gap-1">

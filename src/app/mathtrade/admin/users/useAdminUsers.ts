@@ -7,9 +7,10 @@ import {
   useSortedRows,
   type SortState as GenericSortState,
 } from "@/components/sortableTable";
+import type { SanctionSummary } from "@/utils/sanctions";
 import { ADMIN_SORT_VALUES, adminTieBreak, adminUserId } from "./sortValues";
 
-export type AdminUserRow = {
+export type AdminUserRow = SanctionSummary & {
   user_id: number;
   username: string;
   first_name: string;
@@ -35,7 +36,7 @@ export type AdminUserRow = {
   roles: ("admin" | "volunteer" | "referrer")[];
 };
 
-export type SortKey = "name" | "city" | "contact" | "referring" | "copies" | "status" | "flags";
+export type SortKey = "name" | "city" | "contact" | "referring" | "copies" | "status" | "sanctions" | "flags";
 export type SortState = GenericSortState<SortKey>;
 
 export type ContactFilter = "" | "missing" | "partial";

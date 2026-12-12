@@ -4,6 +4,8 @@ import { callToAPI } from "./utils";
 import endpoints from "./constants/endpoints";
 import { useStore } from "@/store";
 import useSignOut from "../useSignOut";
+import { useBanNotice } from "@/store/banNotice";
+import { parseBanPayload } from "@/utils/banNotice";
 
 // Runaway-loop guard. An autoLoad whose *callback identity* churns with the
 // same params refetches in a loop (on 2026-10-01 something hit one endpoint
@@ -53,6 +55,7 @@ const useFetch = ({
   mathtradeId: optionMathtradeId = null,
 } = {}) => {
   const signOut = useSignOut();
+  const setBan = useBanNotice((state) => state.setBan);
   // Only the id: the edition object is replaced on every tab-focus refresh
   // (PageContext), and depending on it re-ran every autoLoad fetch on the
   // page — which, among others, wiped unsaved changes in My wants.
@@ -103,6 +106,11 @@ const useFetch = ({
           if (response?.status === 401) {
             signOut();
           }
+          const ban = response?.status === 403 ? parseBanPayload(response?.data) : null;
+          if (ban) {
+            setBan(ban);
+            if (endpoint !== "LOGIN") signOut();
+          }
         } else {
           const jsonData = format ? format(responseData) : responseData;
           if (afterLoad && !errors) {
@@ -128,6 +136,7 @@ const useFetch = ({
       optionMathtradeId,
       storedMathtradeId,
       signOut,
+      setBan,
     ]
   );
 
