@@ -92,3 +92,10 @@ export const groupFileName = (now: Date) => {
   }).format(now);
   return `reportes-por-publicacion_${day}.pdf`;
 };
+
+export const PHOTOS_PER_ROW = 5;
+
+export const chunkPhotos = (urls: string[], perRow = PHOTOS_PER_ROW) =>
+  Array.from({ length: Math.ceil(urls.length / perRow) }, (_, row) =>
+    urls.slice(row * perRow, (row + 1) * perRow)
+  );
