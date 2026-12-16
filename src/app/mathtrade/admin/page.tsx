@@ -9,7 +9,6 @@ import { PRIVATE_ROUTES } from "@/config/routes";
 import { useMemo, useState } from "react";
 import Button from "@/components/button";
 import ConfirmModal from "@/components/confirmModal";
-import { getI18Ntext } from "@/i18n";
 import EditionForm from "./EditionForm";
 import { parseAmount } from "./useAdminPanel";
 
@@ -67,8 +66,8 @@ const AdminPanelPage = () => {
   const [pendingCreate, setPendingCreate] = useState<Record<string, any> | null>(
     null
   );
-  const missingList = useMemo(() => {
-    if (!pendingCreate) return "";
+  const missingIds = useMemo(() => {
+    if (!pendingCreate) return [];
     const missing = ["adminPanel.create.missing.rulebook"];
     if (parseAmount(pendingCreate.contribution_amount)) {
       missing.push("adminPanel.create.missing.accounts");
@@ -76,9 +75,7 @@ const AdminPanelPage = () => {
     if (!(pendingCreate.venue_name || "").trim()) {
       missing.push("adminPanel.create.missing.venue");
     }
-    return `<ul class="list-disc pl-5 text-left mt-1">${missing
-      .map((id) => `<li>${getI18Ntext(id)}</li>`)
-      .join("")}</ul>`;
+    return missing;
   }, [pendingCreate]);
 
   return (
@@ -127,9 +124,18 @@ const AdminPanelPage = () => {
             title="adminPanel.create.confirmTitle"
             titleValues={[pendingCreate?.name || ""]}
             description="adminPanel.create.warning"
-            descriptionValues={[missingList]}
             confirmId="adminPanel.create.confirm"
-          />
+          >
+            {missingIds.length ? (
+              <ul className="list-disc pl-5 text-left mt-1 text-sm text-gray-700">
+                {missingIds.map((id) => (
+                  <li key={id}>
+                    <I18N id={id} />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </ConfirmModal>
           {mathtrades.map((mathtrade: any) => (
             <EditionRow
               key={mathtrade.id}
