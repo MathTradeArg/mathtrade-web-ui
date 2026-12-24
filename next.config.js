@@ -13,9 +13,9 @@ const nextConfig = {
     //
     LINK_HELP_BGG:
       "https://boardgamegeek.com/thread/3007435/math-trade-argentina-abril-2023",
-    LINK_HELP_TELEGRAM: "https://t.me/+Dfp95Nxg59ZhMjIx",
+    LINK_HELP_TELEGRAM: process.env.LINK_HELP_TELEGRAM || "",
     LINK_HELP_VIDEO: "https://www.youtube.com/watch?v=L1ri5Wz_HYw",
-    LINK_HELP_ORGANIZATION: "https://t.me/Luis_Olcese",
+    LINK_HELP_ORGANIZATION: process.env.LINK_HELP_ORGANIZATION || "",
     //
     // Sentry (src/sentry.ts). A DSN only lets you send errors, it's public
     // in the browser bundle anyway.
